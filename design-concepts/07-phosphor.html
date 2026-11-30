@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>07 Phosphor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:"SF Mono",ui-monospace,Menlo,monospace;color:#e6ecd8;-webkit-font-smoothing:antialiased;font-size:12px}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:#050605;margin-bottom:40px;display:flex;flex-direction:column;padding:14px 16px 16px 16px}
+.frame::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);pointer-events:none}
+.sans{font-family:-apple-system,"SF Pro Text",sans-serif}
+.ic{width:15px;height:15px;flex:none}
+:root{--li:#c8ff2e;--li2:rgba(200,255,46,.14);--tile:#0d0f0c;--line:#1c2018;--mute:#6b7363;--dim:#2f352a}
+.lights{position:absolute;left:18px;top:24px;display:flex;gap:7px;z-index:2}.lights i{width:11px;height:11px;border-radius:50%;background:#1e221b}
+.top{display:grid;grid-template-columns:270px repeat(5,1fr);gap:10px;height:74px}
+.mini{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:11px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.mini .k{font-size:9.5px;letter-spacing:.16em;color:var(--mute)}
+.mini .v{font-size:22px;letter-spacing:-.03em;color:#fff}
+.mini .v small{font-size:11px;color:var(--mute);letter-spacing:.04em;margin-left:4px}
+.mini.on{background:var(--li);border-color:var(--li)}.mini.on .k,.mini.on .v small{color:rgba(5,6,5,.55)}.mini.on .v{color:#050605}
+.navt{display:flex;align-items:flex-end;padding:0 0 10px 64px;gap:0;background:transparent;border:0}
+.body{flex:1;display:grid;grid-template-columns:62px 1fr;gap:10px;margin-top:10px;min-height:0}
+.nav{background:var(--tile);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px}
+.nav a{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);position:relative}
+.nav a.on{background:var(--li);color:#050605}
+.nav a .b{position:absolute;top:4px;right:4px;font-size:8.5px;background:var(--li);color:#050605;border-radius:4px;padding:0 3px}
+.grid{display:grid;gap:10px;min-height:0}
+.t{background:var(--tile);border:1px solid var(--line);border-radius:20px;padding:18px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.lbl{font-size:9.5px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.lbl .r{margin-left:auto}
+.huge{font-size:64px;letter-spacing:-.06em;line-height:.9;color:#fff}
+.huge small{font-size:13px;letter-spacing:.04em;color:var(--mute);margin-left:8px}
+.glow{color:var(--li);text-shadow:0 0 18px rgba(200,255,46,.45)}
+.map{display:flex;gap:4px;height:96px;margin-top:auto}
+.map div{border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;font-size:10px;letter-spacing:.06em}
+.mc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-height:0}
+.card{background:var(--tile);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.hot{border-color:rgba(200,255,46,.45);box-shadow:inset 0 0 0 1px rgba(200,255,46,.08),0 0 30px rgba(200,255,46,.06)}
+.card h4{font-family:-apple-system,sans-serif;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.card .rp{font-size:10px;color:var(--mute);margin-top:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips span{font-size:10px;letter-spacing:.06em;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:#b9c1ad}
+.fp{height:6px;border-radius:3px;background:#161a13;position:relative}
+.fp i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--li)}
+.cf{display:flex;align-items:center;margin-top:auto;gap:10px}
+.st{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.12em}
+.st i{width:7px;height:7px;border-radius:50%}
+.bt{margin-left:auto;font-size:10px;letter-spacing:.12em;padding:7px 11px;border-radius:9px;border:1px solid #2c3326;color:#e6ecd8}
+.bt.l{background:var(--li);border-color:var(--li);color:#050605;font-weight:600}
+/* discover */
+.sbar{display:flex;align-items:center;gap:14px;font-size:28px;letter-spacing:-.03em;color:#fff}
+.sbar .c{display:inline-block;width:12px;height:28px;background:var(--li);box-shadow:0 0 12px var(--li);vertical-align:-4px;margin-left:2px}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs span{font-size:10.5px;letter-spacing:.1em;padding:7px 11px;border-radius:9px;border:1px solid var(--line);color:var(--mute)}
+.tabs span.on{background:var(--li2);border-color:rgba(200,255,46,.4);color:var(--li)}
+.res{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-size:11.5px}
+.res .n{color:var(--dim);width:18px}
+.res .nm{font-family:-apple-system,sans-serif;font-size:14px;color:#e6ecd8}
+.res .s{margin-left:auto;color:var(--mute);display:flex;gap:16px}
+.res.on{background:var(--li2);box-shadow:inset 0 0 0 1px rgba(200,255,46,.35)}
+.res.on .n{color:var(--li)}
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.q{border-radius:14px;border:1px solid var(--line);padding:12px;background:#0a0c09}
+.q .nm{font-size:11px;letter-spacing:.04em;color:#b9c1ad}
+.q .sz{font-size:24px;letter-spacing:-.04em;color:#fff;margin-top:8px}
+.q .sz small{font-size:10px;color:var(--mute);margin-left:3px}
+.q .bar{margin-top:10px;height:22px;border-radius:5px;background:#131711;position:relative;overflow:hidden}
+.q .bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--li) 0 3px,transparent 3px 5px)}
+.q.rec{background:var(--li);border-color:var(--li)}
+.q.rec .nm,.q.rec .sz,.q.rec .sz small{color:#050605}
+.q.rec .bar{background:rgba(5,6,5,.15)}.q.rec .bar i{background:repeating-linear-gradient(90deg,#050605 0 3px,transparent 3px 5px)}
+.q.x .sz{color:#ff6b4a}.q.x .bar i{background:repeating-linear-gradient(90deg,#ff6b4a 0 3px,transparent 3px 5px)}
+</style></head><body>
+
+<!-- LIBRARY -->
+<div class="frame" id="library">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="top">
+    <div class="mini" style="padding-left:84px;justify-content:center"><div class="v glow" style="font-size:18px">localllm_</div><div class="k">0.4.0 · DAEMON OK</div></div>
+    <div class="mini on"><span class="k">GPU ALLOCATED</span><span class="v">21.4<small>/ 89.6 GB</small></span></div>
+    <div class="mini"><span class="k">THROUGHPUT</span><span class="v">48.3<small>TOK/S</small></span></div>
+    <div class="mini"><span class="k">MODELS HOT</span><span class="v">2<small>/ 6 LOCAL</small></span></div>
+    <div class="mini"><span class="k">NETWORK</span><span class="v">34.2<small>MB/S ↓</small></span></div>
+    <div class="mini"><span class="k">DISK FREE</span><span class="v">1.6<small>TB</small></span></div>
+  </div>
+  <div class="body">
+    <div class="nav"><a><i data-i="home"></i></a><a><i data-i="search"></i></a><a><i data-i="download"></i><span class="b">2</span></a><a class="on"><i data-i="library"></i></a><a><i data-i="chat"></i></a><a><i data-i="compare"></i></a><a style="margin-top:auto"><i data-i="settings"></i></a></div>
+    <div class="grid" style="grid-template-rows:auto 1fr">
+      <div class="t" style="height:270px">
+        <div class="lbl">Model bay · unified memory<span class="r">BUDGET 89.6 GB · RAM 128 GB</span></div>
+        <div style="display:flex;align-items:flex-end;gap:24px;margin-top:10px"><div class="huge glow">21.4<small>GB IN USE</small></div><div style="color:var(--mute);font-size:11px;line-height:1.7;padding-bottom:4px">68.2 GB HEADROOM<br>FITS ANOTHER ~4× 16 GB MODELS</div></div>
+        <div class="map">
+          <div style="width:20.2%;background:var(--li);color:#050605"><b style="font-size:12px">QWEN3.8-27B</b>18.1G</div>
+          <div style="width:2%;background:#e6ecd8"></div>
+          <div style="width:3.3%;background:repeating-linear-gradient(135deg,var(--li) 0 2px,transparent 2px 6px);"></div>
+          <div style="flex:1;background:repeating-linear-gradient(90deg,#131711 0 6px,#0f120d 6px 12px);color:var(--mute);align-items:flex-end">FREE · 68.2 GB</div>
+        </div>
+      </div>
+      <div class="mc">
+        <div class="card hot"><div><h4>Qwen3.8-27B</h4><div class="rp">unsloth/Qwen3.8-27B-GGUF</div></div><div class="chips"><span>Q4_K_M</span><span>16.2G</span><span>qwen3</span><span>32K/128K</span></div><div class="fp"><i style="width:20%"></i></div><div class="cf"><span class="st" style="color:var(--li)"><i style="background:var(--li);box-shadow:0 0 8px var(--li)"></i>HOT · 48 T/S</span><span class="bt">EJECT</span></div></div>
+        <div class="card hot"><div><h4>SmolVLM-256M-Instruct</h4><div class="rp">ggml-org/SmolVLM-256M-Instruct-GGUF</div></div><div class="chips"><span>Q8_0</span><span>167M</span><span>llama</span><span style="color:var(--li);border-color:rgba(200,255,46,.35)">◉ VISION</span></div><div class="fp"><i style="width:1%"></i></div><div class="cf"><span class="st" style="color:var(--li)"><i style="background:var(--li);box-shadow:0 0 8px var(--li)"></i>HOT · 212 T/S</span><span class="bt">EJECT</span></div></div>
+        <div class="card"><div><h4>gemma-4-26B-A4B-it</h4><div class="rp">unsloth/gemma-4-26B-A4B-it-GGUF</div></div><div class="chips"><span>Q4_K_M</span><span>15.6G</span><span>gemma4</span><span>◉ VISION</span></div><div class="fp"><i style="width:64%;background:repeating-linear-gradient(90deg,var(--li) 0 3px,transparent 3px 5px)"></i></div><div class="cf"><span class="st" style="color:#ffd23f"><i style="background:#ffd23f"></i>DOWNLOADING 64% · 2:44</span><span class="bt">PAUSE</span></div></div>
+        <div class="card"><div><h4>Qwen3-0.6B</h4><div class="rp">unsloth/Qwen3-0.6B-GGUF</div></div><div class="chips"><span>Q8_0</span><span>610M</span><span>qwen3</span><span>4K/40K</span></div><div class="fp"><i style="width:1%;background:var(--dim)"></i></div><div class="cf"><span class="st" style="color:var(--mute)"><i style="background:var(--dim)"></i>COLD</span><span class="bt l">LOAD</span></div></div>
+        <div class="card"><div><h4>llama3.2</h4><div class="rp">ollama · library/llama3.2:3b</div></div><div class="chips"><span>Q4_K_M</span><span>1.9G</span><span>llama</span><span>8K/128K</span></div><div class="fp"><i style="width:2%;background:var(--dim)"></i></div><div class="cf"><span class="st" style="color:var(--mute)"><i style="background:var(--dim)"></i>COLD · EVICTED LRU</span><span class="bt l">LOAD</span></div></div>
+        <div class="card" style="border-color:rgba(255,107,74,.35)"><div><h4>Ornith-1.5-9B</h4><div class="rp">ornith-ai/Ornith-1.5-9B-GGUF</div></div><div class="chips"><span>Q6_K</span><span>7.4G</span><span>ornith</span><span>16K/64K</span></div><div class="fp"><i style="width:8%;background:#ff6b4a"></i></div><div class="cf"><span class="st" style="color:#ff6b4a"><i style="background:#ff6b4a"></i>FAULT · ARCH UNSUPPORTED</span><span class="bt">LOG</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISCOVER -->
+<div class="frame" id="discover">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="top">
+    <div class="mini" style="padding-left:84px;justify-content:center"><div class="v glow" style="font-size:18px">localllm_</div><div class="k">0.4.0 · DAEMON OK</div></div>
+    <div class="mini on"><span class="k">GPU ALLOCATED</span><span class="v">21.4<small>/ 89.6 GB</small></span></div>
+    <div class="mini"><span class="k">THROUGHPUT</span><span class="v">48.3<small>TOK/S</small></span></div>
+    <div class="mini"><span class="k">MODELS HOT</span><span class="v">2<small>/ 6 LOCAL</small></span></div>
+    <div class="mini"><span class="k">NETWORK</span><span class="v">34.2<small>MB/S ↓</small></span></div>
+    <div class="mini"><span class="k">DISK FREE</span><span class="v">1.6<small>TB</small></span></div>
+  </div>
+  <div class="body">
+    <div class="nav"><a><i data-i="home"></i></a><a class="on"><i data-i="search"></i></a><a><i data-i="download"></i><span class="b">2</span></a><a><i data-i="library"></i></a><a><i data-i="chat"></i></a><a><i data-i="compare"></i></a><a style="margin-top:auto"><i data-i="settings"></i></a></div>
+    <div class="grid" style="grid-template-columns:1fr 640px;grid-template-rows:auto 1fr">
+      <div class="t" style="grid-column:span 2;flex-direction:row;align-items:center;padding:16px 20px">
+        <div class="sbar"><span style="color:var(--li)">❯</span><span>qwen3 0.6b<span class="c"></span></span></div>
+        <div class="tabs"><span class="on">HUGGING FACE</span><span>OLLAMA</span><span>MODELSCOPE</span><span style="border:0">│</span><span>ALL</span><span class="on">UNSLOTH</span><span>BARTOWSKI</span><span>LMSTUDIO</span><span>GGML-ORG</span></div>
+      </div>
+      <div class="t" style="padding:12px">
+        <div class="lbl" style="padding:6px 12px 8px">Results · 7<span class="r">DL · ♥ · UPDATED</span></div>
+        <div class="res on"><span class="n">01</span><span class="nm">Qwen3-0.6B-GGUF</span><span class="s"><span>272K</span><span>149</span><span>25.09</span></span></div>
+        <div class="res"><span class="n">02</span><span class="nm">Qwen3-0.6B-128K-GGUF</span><span class="s"><span>41.8K</span><span>38</span><span>02.08</span></span></div>
+        <div class="res"><span class="n">03</span><span class="nm">Qwen3-Embedding-0.6B-GGUF</span><span class="s"><span>31.2K</span><span>44</span><span>17.06</span></span></div>
+        <div class="res"><span class="n">04</span><span class="nm">Qwen3-Reranker-0.6B-GGUF</span><span class="s"><span>12.9K</span><span>21</span><span>17.06</span></span></div>
+        <div class="res"><span class="n">05</span><span class="nm">Qwen3-0.6B-Base-GGUF</span><span class="s"><span>8.1K</span><span>9</span><span>30.04</span></span></div>
+        <div class="res"><span class="n">06</span><span class="nm">Qwen3-ASR-0.6B-GGUF</span><span class="s"><span>5.4K</span><span>17</span><span>14.10</span></span></div>
+        <div class="res"><span class="n">07</span><span class="nm">Qwen3-0.6B-unsloth-bnb</span><span class="s"><span>2.2K</span><span>4</span><span>30.04</span></span></div>
+        <div style="margin-top:auto;padding:12px;border-radius:14px;border:1px dashed var(--line);color:var(--mute);font-size:10.5px;letter-spacing:.08em;display:flex;justify-content:space-between"><span>↓ 2 TRANSFERS · GEMMA-4 64%</span><span style="color:var(--li)">VIEW →</span></div>
+      </div>
+      <div class="t">
+        <div class="lbl">unsloth / Qwen3-0.6B-GGUF<span class="r">✕</span></div>
+        <div style="font-family:-apple-system,sans-serif;font-size:34px;font-weight:700;letter-spacing:-.04em;color:#fff;margin-top:8px">Qwen3-0.6B</div>
+        <div class="chips" style="margin-top:10px"><span>QWEN3</span><span>CTX 40K</span><span>APACHE-2.0</span><span>THINKING</span></div>
+        <p class="sans" style="margin-top:12px;font-size:13px;line-height:1.55;color:#a9b19d">Dense 0.6B model with switchable thinking. Router, extractor, or draft model for speculative decoding.</p>
+        <div class="lbl" style="margin-top:18px">Quants · relative footprint</div>
+        <div class="qg">
+          <div class="q"><div class="nm">Q3_K_M</div><div class="sz">347<small>MB</small></div><div class="bar"><i style="width:39%"></i></div></div>
+          <div class="q"><div class="nm">Q4_K_M</div><div class="sz">378<small>MB</small></div><div class="bar"><i style="width:42%"></i></div></div>
+          <div class="q"><div class="nm">Q5_K_M</div><div class="sz">424<small>MB</small></div><div class="bar"><i style="width:47%"></i></div></div>
+          <div class="q"><div class="nm">Q6_K</div><div class="sz">472<small>MB</small></div><div class="bar"><i style="width:53%"></i></div></div>
+          <div class="q rec"><div class="nm">Q8_0 · RECOMMENDED</div><div class="sz">610<small>MB</small></div><div class="bar"><i style="width:68%"></i></div></div>
+          <div class="q"><div class="nm">UD-Q8_K_XL</div><div class="sz">805<small>MB</small></div><div class="bar"><i style="width:90%"></i></div></div>
+          <div class="q"><div class="nm">BF16</div><div class="sz">1.1<small>GB</small></div><div class="bar"><i style="width:100%"></i></div></div>
+          <div class="q" style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--li2);border-color:rgba(200,255,46,.4);color:var(--li);font-size:11px;letter-spacing:.12em">↓ GET Q8_0<span style="color:var(--mute);margin-top:4px;font-size:9.5px">⌘↵ GET + LOAD</span></div>
+        </div>
+        <div class="lbl" style="margin-top:20px">Fit check · after load<span class="r" style="color:var(--li)">22.0 / 89.6 GB · OK</span></div>
+        <div style="display:flex;gap:3px;height:40px;margin-top:10px">
+          <div style="width:20.2%;border-radius:8px;background:#2a3122"></div>
+          <div style="width:2.4%;border-radius:8px;background:#2a3122"></div>
+          <div style="width:1.2%;border-radius:8px;background:var(--li);box-shadow:0 0 14px var(--li)"></div>
+          <div style="flex:1;border-radius:8px;background:repeating-linear-gradient(90deg,#131711 0 6px,#0f120d 6px 12px)"></div>
+        </div>
+        <div class="leg" style="display:flex;gap:16px;margin-top:8px;font-size:10px;color:var(--mute);letter-spacing:.06em"><span>■ LOADED 21.4G</span><span style="color:var(--li)">■ QWEN3-0.6B Q8_0 +0.6G</span><span>FREE 67.6G</span></div>
+        <div style="margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="q"><div class="nm">EST. SPEED</div><div class="sz">~240<small>T/S</small></div></div>
+          <div class="q"><div class="nm">MAX CTX</div><div class="sz">40<small>K</small></div></div>
+          <div class="q"><div class="nm">FILES</div><div class="sz">1<small>GGUF</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>

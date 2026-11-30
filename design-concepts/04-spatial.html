@@ -1,0 +1,164 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>04 Spatial</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:-apple-system,"SF Pro Display","SF Pro Text",sans-serif;color:#f4f4f8;-webkit-font-smoothing:antialiased}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:#06070d;margin-bottom:40px}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.ic{width:18px;height:18px;flex:none}
+.aur{position:absolute;inset:0;overflow:hidden}
+.aur i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.75}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));-webkit-backdrop-filter:blur(40px) saturate(160%);backdrop-filter:blur(40px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.35)}
+.lights{position:absolute;left:22px;top:22px;display:flex;gap:8px;z-index:5}
+.lights i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.22)}
+.mute{color:rgba(240,240,255,.55)}
+/* dock */
+.dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:26px;z-index:6}
+.dock a{width:52px;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);position:relative}
+.dock a.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.dock a .ic{width:22px;height:22px}
+.dock a.on::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:#fff}
+.dock .b{position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:#ff4d8d;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
+.dock .sep{width:1px;margin:10px 4px;background:rgba(255,255,255,.15)}
+/* chat */
+.side{position:absolute;left:20px;top:58px;bottom:110px;width:270px;border-radius:28px;padding:18px 12px}
+.side h4{font-size:13px;font-weight:600;padding:0 10px 12px;display:flex;justify-content:space-between;align-items:center}
+.side .new{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.side .new .ic{width:15px;height:15px}
+.srch{margin:0 4px 12px;height:34px;border-radius:12px;background:rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px}
+.srch .ic{width:15px;height:15px}
+.ci{padding:10px 12px;border-radius:14px;font-size:13.5px}
+.ci small{display:block;font-size:11.5px;margin-top:2px}
+.ci.on{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.main{position:absolute;left:306px;top:58px;right:20px;bottom:110px;border-radius:32px;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 22px}
+.mhead h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.orbm{display:flex;align-items:center;gap:10px;margin-left:auto;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.1)}
+.avatar{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 210deg,#7b6cff,#ff6bb3,#ffb86b,#5fe3ff,#7b6cff);box-shadow:0 0 16px rgba(123,108,255,.6)}
+.orbm .st{font-size:11.5px;color:#7dffb3}
+.circle{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.msgs{flex:1;padding:12px 0 0;overflow:hidden}
+.inner{width:740px;margin:0 auto}
+.u{margin-left:auto;width:fit-content;max-width:480px;padding:12px 18px;border-radius:22px;background:linear-gradient(135deg,rgba(123,108,255,.55),rgba(255,107,179,.35));font-size:15px;line-height:1.45;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.a{margin-top:22px;display:flex;gap:14px}
+.a .avatar{flex:none;width:30px;height:30px}
+.a .body{font-size:15px;line-height:1.65;color:rgba(255,255,255,.88)}
+.body p+p,.body p+ul,.body ul+pre{margin-top:12px}
+.body ul{padding-left:20px}
+.body code{font-family:"SF Mono",ui-monospace,monospace;font-size:13px;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px}
+.body pre{margin-top:14px;border-radius:18px;padding:16px 18px;background:rgba(0,0,0,.35);font-family:"SF Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.65;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.body pre .k{color:#ffb86b}
+.think{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12.5px;margin-bottom:12px}
+.think .ic{width:14px;height:14px}
+.statsg{display:flex;gap:8px;margin-top:14px}
+.statsg span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07)}
+.comp{margin:0 auto 18px;width:760px;border-radius:26px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08)}
+.comp .ph{flex:1;font-size:15px}
+.att{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:rgba(255,255,255,.1);font-size:12px}
+.att i.th{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#ffd29a,#ff7aa8)}
+.send{width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center}
+/* discover */
+.dtop{position:absolute;top:56px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:2}
+.bigs{width:560px;height:52px;border-radius:26px;display:flex;align-items:center;gap:12px;padding:0 20px;font-size:17px}
+.seg{display:flex;padding:4px;border-radius:22px;gap:2px}
+.seg span{padding:9px 16px;border-radius:18px;font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap}
+.seg span.on{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.authors{position:absolute;top:124px;left:50%;transform:translateX(-50%);display:flex;gap:8px;font-size:12.5px}
+.authors span{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.07)}
+.authors span.on{background:#fff;color:#111;font-weight:600}
+.grid{position:absolute;top:176px;left:40px;width:760px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border-radius:24px;padding:16px;height:240px;display:flex;flex-direction:column}
+.card .gl{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.card h5{font-size:14.5px;font-weight:600;margin-top:12px;letter-spacing:-.01em}
+.card .by{font-size:12px;margin-top:2px}
+.card .ft{margin-top:auto;display:flex;gap:10px;font-size:11.5px;align-items:center}
+.card .ft .fit{margin-left:auto;padding:3px 9px;border-radius:999px;background:rgba(125,255,179,.15);color:#7dffb3}
+.card.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1.5px rgba(255,255,255,.45),0 30px 80px rgba(0,0,0,.35)}
+.sheet{position:absolute;top:176px;right:40px;width:580px;bottom:112px;border-radius:32px;padding:26px;overflow:hidden}
+.hero{display:flex;gap:16px;align-items:center}
+.hero .gl{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;background:linear-gradient(135deg,#7b6cff,#5fe3ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(95,227,255,.3)}
+.hero h3{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.tagsg{display:flex;gap:6px;margin-top:16px}
+.tagsg span{font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08)}
+.qlist{margin-top:18px;border-radius:20px;background:rgba(0,0,0,.18);padding:6px}
+.qr{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;font-size:13.5px}
+.qr .mono{width:96px;font-size:12.5px}
+.qr .sz{width:70px;text-align:right}
+.qr .meter{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);position:relative}
+.qr .meter i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#7dffb3,#5fe3ff)}
+.qr .get{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.qr .get .ic{width:15px;height:15px}
+.qr.rec{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.qr.rec .get{background:#fff;color:#111}
+.recb{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#7b6cff,#ff6bb3)}
+</style></head><body>
+
+<!-- ============ CHAT ============ -->
+<div class="frame" id="chat">
+  <div class="aur"><i style="width:700px;height:520px;left:-120px;top:-160px;background:#4b2bd6"></i><i style="width:620px;height:520px;right:-140px;top:120px;background:#c2287a;opacity:.55"></i><i style="width:760px;height:420px;left:380px;bottom:-240px;background:#0f8aa8;opacity:.6"></i></div>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="side glass">
+    <h4><span>Chats</span><span class="new"><i data-i="plus" data-sw="2"></i></span></h4>
+    <div class="srch mute"><i data-i="search"></i>Search</div>
+    <div class="ci on">Explain KV-cache quantization<small class="mute">Qwen3.8-27B · now</small></div>
+    <div class="ci">Rust lifetimes in async traits<small class="mute">Qwen3.8-27B · 11:40</small></div>
+    <div class="ci">Summarise llama.cpp PR #9312<small class="mute">Gemma 4 · Tue</small></div>
+    <div class="ci">Receipt OCR test<small class="mute">SmolVLM · Tue</small></div>
+    <div class="ci">Tokyo trip, 5 day plan<small class="mute">Qwen3.8-27B · Mon</small></div>
+    <div class="ci">SQL window functions<small class="mute">Ornith 9B · Nov 21</small></div>
+  </div>
+  <div class="main glass">
+    <div class="mhead"><h2>Explain KV-cache quantization</h2>
+      <div class="orbm"><span class="avatar"></span><div><div style="font-size:13px;font-weight:600">Qwen3.8-27B</div><div class="st">● Ready · 48 tok/s</div></div><i data-i="chevd" style="width:14px;height:14px;opacity:.6"></i></div>
+      <span class="circle"><i data-i="settings" style="width:16px;height:16px"></i></span>
+    </div>
+    <div class="msgs"><div class="inner">
+      <div class="u">Why would I quantize the KV cache, and what does it cost me on a Mac?</div>
+      <div class="a"><span class="avatar"></span><div class="body">
+        <div class="think"><i data-i="sparkle"></i>Thought for 4 seconds</div>
+        <p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p>
+        <ul><li>A 27B model at 32k context needs ~8 GB of KV cache in F16.</li><li><code>q8_0</code> halves that with negligible quality loss.</li><li><code>q4_0</code> quarters it; expect small drift on long recalls.</li></ul>
+        <pre><span class="k">llama-server</span> -m qwen3.8-27b-q4_k_m.gguf \
+  --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0</pre>
+        <div class="statsg mute"><span>48.3 tok/s</span><span>612 tokens</span><span>0.21s first token</span><span>↻ Retry</span></div>
+      </div></div>
+    </div></div>
+    <div class="comp"><i data-i="clip" style="opacity:.7"></i><span class="att"><i class="th"></i>whiteboard.jpg</span><span class="ph mute">Message Qwen3.8</span><span class="send"><i data-i="up" data-sw="2.2"></i></span></div>
+  </div>
+  <div class="dock glass"><a><i data-i="search"></i></a><a><i data-i="download"></i><span class="b">2</span></a><a><i data-i="library"></i></a><a class="on"><i data-i="chat"></i></a><a><i data-i="compare"></i></a><span class="sep"></span><a><i data-i="settings"></i></a></div>
+</div>
+
+<!-- ============ DISCOVER ============ -->
+<div class="frame" id="discover">
+  <div class="aur"><i style="width:700px;height:520px;left:-120px;top:-160px;background:#1e4fd6"></i><i style="width:620px;height:520px;right:-100px;top:-80px;background:#6a2bd6;opacity:.6"></i><i style="width:760px;height:420px;left:280px;bottom:-240px;background:#0fa88a;opacity:.5"></i></div>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="dtop">
+    <div class="bigs glass"><i data-i="search" style="opacity:.7"></i>qwen3 0.6b<span class="mute" style="margin-left:auto;font-size:13px">7 models</span></div>
+    <div class="seg glass"><span class="on">Hugging Face</span><span>Ollama</span><span>ModelScope</span></div>
+  </div>
+  <div class="authors"><span>Everyone</span><span class="on">unsloth</span><span>bartowski</span><span>lmstudio-community</span><span>ggml-org</span></div>
+  <div class="grid">
+    <div class="card glass on"><span class="gl" style="background:linear-gradient(135deg,#7b6cff,#5fe3ff)">Q</span><h5>Qwen3-0.6B</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 272k</span><span>♥ 149</span><span class="fit">Fits</span></div></div>
+    <div class="card glass"><span class="gl" style="background:linear-gradient(135deg,#5fe3ff,#7dffb3)">Q</span><h5>Qwen3-0.6B-128K</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 41.8k</span><span>♥ 38</span><span class="fit">Fits</span></div></div>
+    <div class="card glass"><span class="gl" style="background:linear-gradient(135deg,#ff6bb3,#ffb86b)">E</span><h5>Qwen3-Embedding-0.6B</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 31.2k</span><span>♥ 44</span><span class="fit">Fits</span></div></div>
+    <div class="card glass"><span class="gl" style="background:linear-gradient(135deg,#ffb86b,#ff6b6b)">R</span><h5>Qwen3-Reranker-0.6B</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 12.9k</span><span>♥ 21</span><span class="fit">Fits</span></div></div>
+    <div class="card glass"><span class="gl" style="background:linear-gradient(135deg,#9a8cff,#ff6bb3)">B</span><h5>Qwen3-0.6B-Base</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 8.1k</span><span>♥ 9</span><span class="fit">Fits</span></div></div>
+    <div class="card glass"><span class="gl" style="background:linear-gradient(135deg,#7dffb3,#5f9dff)">A</span><h5>Qwen3-ASR-0.6B</h5><div class="by mute">unsloth</div><div class="ft mute"><span>↓ 5.4k</span><span>♥ 17</span><span class="fit">Fits</span></div></div>
+  </div>
+  <div class="sheet glass">
+    <div class="hero"><span class="gl">Q</span><div><h3>Qwen3-0.6B</h3><div class="mute" style="font-size:13px;margin-top:2px">unsloth · updated Sep 25</div></div><span class="circle" style="margin-left:auto"><i data-i="x" style="width:16px;height:16px"></i></span></div>
+    <div class="tagsg"><span>qwen3</span><span>40K context</span><span>Apache 2.0</span><span>Thinking</span></div>
+    <p class="mute" style="margin-top:16px;font-size:14px;line-height:1.55">Dense 0.6B model with switchable thinking. Great as a router, extractor or draft model for speculative decoding.</p>
+    <div class="qlist">
+      <div class="qr"><span class="mono">Q4_K_M</span><span class="meter"><i style="width:25%"></i></span><span class="sz mute">378 MB</span><span class="get"><i data-i="download"></i></span></div>
+      <div class="qr"><span class="mono">Q5_K_M</span><span class="meter"><i style="width:30%"></i></span><span class="sz mute">424 MB</span><span class="get"><i data-i="download"></i></span></div>
+      <div class="qr"><span class="mono">Q6_K</span><span class="meter"><i style="width:36%"></i></span><span class="sz mute">472 MB</span><span class="get"><i data-i="download"></i></span></div>
+      <div class="qr rec"><span class="mono">Q8_0</span><span class="recb">Best for you</span><span class="meter"><i style="width:52%"></i></span><span class="sz">610 MB</span><span class="get"><i data-i="download" data-sw="2"></i></span></div>
+      <div class="qr"><span class="mono">UD-Q8_K_XL</span><span class="meter"><i style="width:70%"></i></span><span class="sz mute">805 MB</span><span class="get"><i data-i="download"></i></span></div>
+      <div class="qr"><span class="mono">BF16</span><span class="meter"><i style="width:100%"></i></span><span class="sz mute">1.1 GB</span><span class="get"><i data-i="download"></i></span></div>
+    </div>
+  </div>
+  <div class="dock glass"><a class="on"><i data-i="search"></i></a><a><i data-i="download"></i><span class="b">2</span></a><a><i data-i="library"></i></a><a><i data-i="chat"></i></a><a><i data-i="compare"></i></a><span class="sep"></span><a><i data-i="settings"></i></a></div>
+</div>
+<script src="icons.js"></script>
+</body></html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>05 Bento</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:-apple-system,"SF Pro Display","SF Pro Text",sans-serif;color:#f2f2ec;-webkit-font-smoothing:antialiased}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:#0c0d0b;margin-bottom:40px;display:flex}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.ic{width:18px;height:18px;flex:none}
+:root{--acc:#d6ff3d;--tile:#161714;--tile2:#1d1e1b;--mute:#86877f;--dim:#4b4c46;--line:#25261f}
+.lights{position:absolute;left:24px;top:22px;display:flex;gap:8px;z-index:5}
+.lights i{width:12px;height:12px;border-radius:50%;background:#2b2c27}
+.nav{width:76px;display:flex;flex-direction:column;align-items:center;padding-top:62px;gap:8px}
+.nav a{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--mute);position:relative}
+.nav a.on{background:var(--acc);color:#0c0d0b}
+.nav a .b{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px #0c0d0b}
+.nav .me{margin-top:auto;margin-bottom:18px;width:34px;height:34px;border-radius:50%;background:var(--tile2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute)}
+.page{flex:1;padding:18px 18px 18px 4px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.hdr{display:flex;align-items:flex-end;gap:16px;padding:22px 6px 4px}
+.hdr h1{font-size:40px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.hdr .sub{color:var(--mute);font-size:14px;padding-bottom:4px}
+.sb{margin-left:auto;display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:14px;background:var(--tile);width:360px;color:var(--mute);font-size:14px}
+.sb .k{margin-left:auto;font-size:11px;padding:3px 7px;border-radius:6px;background:var(--tile2)}
+.bento{flex:1;display:grid;gap:14px;min-height:0}
+.t{background:var(--tile);border-radius:24px;padding:20px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.t .lbl{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.t .lbl .ic{width:15px;height:15px}
+.t .lbl .more{margin-left:auto;font-size:12px}
+.num{font-size:64px;font-weight:700;letter-spacing:-.055em;line-height:.95}
+.num small{font-size:20px;font-weight:500;letter-spacing:-.02em;color:var(--mute);margin-left:4px}
+.acc{background:var(--acc);color:#0c0d0b}
+.acc .lbl{color:rgba(12,13,11,.6)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--tile2);color:#cfcfc7}
+.pill.ok::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow .gl{width:36px;height:36px;border-radius:11px;background:var(--tile2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.mrow .n{font-size:14px;font-weight:600}
+.mrow .s{font-size:12px;color:var(--mute);margin-top:1px}
+.mrow .r{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:11px;background:var(--tile2);color:#f2f2ec}
+.btn.a{background:var(--acc);color:#0c0d0b}
+.btn.k{background:#0c0d0b;color:var(--acc)}
+.prog{height:8px;border-radius:4px;background:var(--tile2);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.ring{width:150px;height:150px;border-radius:50%;position:relative}
+.ring::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--tile)}
+.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.cbar{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:auto}
+.cbar i{flex:1;border-radius:4px;background:var(--tile2)}
+.cbar i.on{background:var(--acc)}
+.quick{margin-top:auto;border-radius:16px;background:#0c0d0b;padding:14px 14px 14px 16px;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14.5px}
+.quick .go{margin-left:auto;width:36px;height:36px;border-radius:11px;background:var(--acc);color:#0c0d0b;display:flex;align-items:center;justify-content:center}
+.trend{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.trend .rk{width:20px;color:var(--dim);font-size:12px}
+.trend .d{margin-left:auto;font-size:12px;color:var(--mute)}
+/* chat */
+.msgs{flex:1;overflow:hidden;padding:6px 8px}
+.u{margin-left:auto;width:fit-content;max-width:500px;padding:13px 17px;border-radius:20px 20px 6px 20px;background:var(--acc);color:#0c0d0b;font-size:15px;line-height:1.45;font-weight:500}
+.a{margin-top:22px;font-size:15px;line-height:1.68;color:#dcdcd4;max-width:700px}
+.a p+p,.a p+ul,.a ul+pre{margin-top:12px}
+.a ul{padding-left:20px}.a li::marker{color:var(--acc)}
+.a code{font-family:"SF Mono",ui-monospace,monospace;font-size:13px;background:var(--tile2);padding:1px 6px;border-radius:6px;color:var(--acc)}
+.a pre{margin-top:14px;padding:16px 18px;border-radius:16px;background:#0c0d0b;font-family:"SF Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.65}
+.a pre .k{color:var(--acc)}
+.think{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--tile2);font-size:13px;color:#cfcfc7;margin-bottom:14px;width:fit-content}
+.think .ic{width:15px;height:15px;color:var(--acc)}
+.comp{border-radius:20px;background:var(--tile);padding:12px 12px 12px 18px;display:flex;align-items:center;gap:10px}
+.comp .ph{flex:1;color:var(--mute);font-size:15px}
+.chip{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:5px 10px 5px 5px;border-radius:11px;background:var(--tile2)}
+.chip i.th{width:24px;height:24px;border-radius:7px;background:var(--acc)}
+.sl{margin-top:14px}
+.sl .row{display:flex;justify-content:space-between;font-size:13px}
+.sl .row b{font-weight:600}
+.sl .tr{margin-top:8px;height:28px;border-radius:9px;background:var(--tile2);overflow:hidden;position:relative}
+.sl .tr i{position:absolute;inset:0 auto 0 0;background:#2a2b25;border-right:3px solid var(--acc)}
+</style></head><body>
+
+<!-- ============ HOME ============ -->
+<div class="frame" id="home">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="nav">
+    <a class="on"><i data-i="home"></i></a><a><i data-i="search"></i></a><a><i data-i="download"></i><span class="b"></span></a><a><i data-i="library"></i></a><a><i data-i="chat"></i></a><a><i data-i="compare"></i></a>
+    <a style="margin-top:auto"><i data-i="settings"></i></a><span class="me" style="margin-top:6px">M5</span>
+  </div>
+  <div class="page">
+    <div class="hdr"><h1>Good afternoon.</h1><span class="sub">2 models hot · 1 download running</span><div class="sb"><i data-i="search"></i>Search models, chats, actions<span class="k mono">⌘K</span></div></div>
+    <div class="bento" style="grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr">
+      <div class="t" style="grid-row:span 2">
+        <div class="lbl"><i data-i="chat"></i>Continue</div>
+        <div style="margin-top:14px;font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.1">Explain KV-cache<br>quantization</div>
+        <div style="margin-top:10px;display:flex;gap:8px"><span class="pill ok">Qwen3.8-27B</span><span class="pill">4 messages</span><span class="pill">2 min ago</span></div>
+        <div style="margin-top:22px;font-size:14px;line-height:1.6;color:#b9b9b1;border-left:3px solid var(--acc);padding-left:14px">…<span style="color:var(--acc);font-family:'SF Mono',monospace;font-size:13px">q8_0</span> halves that with negligible quality loss; <span style="color:var(--acc);font-family:'SF Mono',monospace;font-size:13px">q4_0</span> quarters it, expect small drift on long recalls.</div>
+        <div style="margin-top:22px" class="lbl">Recent</div>
+        <div class="mrow" style="margin-top:6px"><div><div class="n" style="font-weight:500">Rust lifetimes in async traits</div><div class="s">Qwen3.8-27B · 11:40</div></div></div>
+        <div class="mrow"><div><div class="n" style="font-weight:500">Summarise llama.cpp PR #9312</div><div class="s">gemma-4-26B · Tue</div></div></div>
+        <div class="mrow"><div><div class="n" style="font-weight:500">Receipt OCR test</div><div class="s">SmolVLM-256M · Tue</div></div></div>
+        <div class="quick"><i data-i="plus"></i>New chat with Qwen3.8-27B…<span class="go"><i data-i="up" data-sw="2.2"></i></span></div>
+      </div>
+      <div class="t acc">
+        <div class="lbl"><i data-i="bolt"></i>Throughput today</div>
+        <div class="num" style="margin-top:14px">48.3<small style="color:rgba(12,13,11,.55)">tok/s</small></div>
+        <div style="font-size:13px;margin-top:6px;color:rgba(12,13,11,.65)">Qwen3.8-27B · Q4_K_M · 31.4k tokens generated</div>
+        <div class="cbar"><i style="height:30%;background:rgba(12,13,11,.15)"></i><i style="height:45%;background:rgba(12,13,11,.15)"></i><i style="height:38%;background:rgba(12,13,11,.15)"></i><i style="height:62%;background:rgba(12,13,11,.15)"></i><i style="height:55%;background:rgba(12,13,11,.15)"></i><i style="height:80%;background:rgba(12,13,11,.15)"></i><i style="height:70%;background:rgba(12,13,11,.15)"></i><i style="height:95%;background:#0c0d0b"></i></div>
+      </div>
+      <div class="t" style="flex-direction:row;gap:18px;align-items:center">
+        <div class="ring" style="background:conic-gradient(var(--acc) 0 20%,#e8e8e0 20% 20.6%,#3a3b35 20.6% 24%,var(--tile2) 24% 100%)"><span><b style="font-size:30px;letter-spacing:-.04em">21.4</b><small style="color:var(--mute);font-size:12px">of 89.6 GB</small></span></div>
+        <div style="flex:1">
+          <div class="lbl"><i data-i="cpu"></i>GPU memory</div>
+          <div class="mrow" style="padding-top:14px"><div><div class="n">Qwen3.8-27B</div><div class="s">18.1 GB · ready</div></div><span class="r btn" style="padding:6px 10px">Eject</span></div>
+          <div class="mrow"><div><div class="n">SmolVLM-256M</div><div class="s">0.4 GB · ready</div></div><span class="r btn" style="padding:6px 10px">Eject</span></div>
+        </div>
+      </div>
+      <div class="t">
+        <div class="lbl"><i data-i="download"></i>Downloading<span class="more">1 queued</span></div>
+        <div style="margin-top:14px;font-size:17px;font-weight:600;letter-spacing:-.01em">gemma-4-26B-A4B-it</div>
+        <div style="font-size:12.5px;color:var(--mute);margin-top:2px" class="mono">Q4_K_M · 9.98 / 15.6 GB</div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto"><span class="num" style="font-size:52px">64<small>%</small></span><span style="font-size:12.5px;color:var(--mute);padding-bottom:8px">34.2 MB/s · 2:44 left</span></div>
+        <div class="prog" style="height:12px"><i style="width:64%"></i></div>
+      </div>
+      <div class="t">
+        <div class="lbl"><i data-i="sparkle"></i>Trending · fits your Mac<span class="more">Discover →</span></div>
+        <div style="margin-top:10px">
+          <div class="trend" style="border-top:0"><span class="rk mono">01</span>Qwen3.8-27B-GGUF<span class="d">10.0M ↓</span></div>
+          <div class="trend"><span class="rk mono">02</span>gemma-4-26B-A4B-it<span class="d">4.6M ↓</span></div>
+          <div class="trend"><span class="rk mono">03</span>Ornith-1.5-9B-GGUF<span class="d">5.2M ↓</span></div>
+          <div class="trend"><span class="rk mono">04</span>MiniMax-H3-GGUF<span class="d">3.8M ↓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHAT ============ -->
+<div class="frame" id="chat">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="nav">
+    <a><i data-i="home"></i></a><a><i data-i="search"></i></a><a><i data-i="download"></i><span class="b"></span></a><a><i data-i="library"></i></a><a class="on"><i data-i="chat"></i></a><a><i data-i="compare"></i></a>
+    <a style="margin-top:auto"><i data-i="settings"></i></a><span class="me" style="margin-top:6px">M5</span>
+  </div>
+  <div class="page" style="padding-top:18px">
+    <div class="bento" style="grid-template-columns:260px 1fr 300px;grid-template-rows:auto 1fr auto">
+      <div class="t" style="grid-row:span 3;padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:30px"><span style="font-size:22px;font-weight:700;letter-spacing:-.03em">Chats</span><span class="btn a" style="padding:7px 10px"><i data-i="plus" data-sw="2" style="width:15px;height:15px"></i></span></div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:4px">
+          <div style="padding:11px 12px;border-radius:14px;background:var(--tile2)"><div style="font-size:13.5px;font-weight:600">Explain KV-cache quantization</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Qwen3.8-27B · now</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">Rust lifetimes in async traits</div><div style="font-size:12px;color:var(--mute);margin-top:2px">11:40</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">Summarise llama.cpp PR #9312</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Tue</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">Receipt OCR test</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Tue</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">Tokyo trip, 5 day plan</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Mon</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">SQL window functions</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Nov 21</div></div>
+          <div style="padding:11px 12px"><div style="font-size:13.5px">Gemma vs Qwen on JSON</div><div style="font-size:12px;color:var(--mute);margin-top:2px">Nov 18</div></div>
+        </div>
+      </div>
+      <div class="t" style="flex-direction:row;align-items:center;gap:14px;padding:14px 18px">
+        <span style="font-size:18px;font-weight:700;letter-spacing:-.02em">Explain KV-cache quantization</span>
+        <span class="pill ok" style="margin-left:auto">Qwen3.8-27B · Q4_K_M</span><span class="pill mono" style="font-size:11.5px">2.9k / 32k ctx</span>
+      </div>
+      <div class="t acc" style="grid-row:span 1;padding:18px">
+        <div class="lbl"><i data-i="bolt"></i>Live</div>
+        <div style="display:flex;align-items:flex-end;gap:16px;margin-top:6px"><span class="num" style="font-size:44px">48.3<small style="font-size:14px;color:rgba(12,13,11,.55)">tok/s</small></span><span style="font-size:12.5px;padding-bottom:6px;color:rgba(12,13,11,.65)">TTFT 0.21s<br>612 tokens</span></div>
+      </div>
+      <div class="t" style="padding:22px 26px">
+        <div class="msgs">
+          <div class="u">Why would I quantize the KV cache, and what does it cost me on a Mac?</div>
+          <div class="a">
+            <div class="think"><i data-i="brain"></i>Reasoned for 4.2s<i data-i="chevd" style="color:var(--mute)"></i></div>
+            <p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p>
+            <ul><li>A 27B model at 32k context needs ~8 GB of KV cache in F16.</li><li><code>q8_0</code> halves that with negligible quality loss.</li><li><code>q4_0</code> quarters it; expect small drift on long recalls.</li></ul>
+            <pre><span class="k">llama-server</span> -m qwen3.8-27b-q4_k_m.gguf \
+  --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0</pre>
+            <div style="display:flex;gap:8px;margin-top:14px"><span class="btn"><i data-i="copy" style="width:14px;height:14px"></i>Copy</span><span class="btn"><i data-i="refresh" style="width:14px;height:14px"></i>Regenerate</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="t" style="grid-row:span 2;padding:18px">
+        <div class="lbl"><i data-i="settings"></i>Tuning</div>
+        <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--tile2);font-size:13px;line-height:1.5;color:#cfcfc7">You are a precise systems engineer. Prefer numbers over adjectives.</div>
+        <div class="sl"><div class="row"><span>Temperature</span><b>0.70</b></div><div class="tr"><i style="width:35%"></i></div></div>
+        <div class="sl"><div class="row"><span>Top P</span><b>0.95</b></div><div class="tr"><i style="width:95%"></i></div></div>
+        <div class="sl"><div class="row"><span>Top K</span><b>40</b></div><div class="tr"><i style="width:20%"></i></div></div>
+        <div class="sl"><div class="row"><span>Min P</span><b>0.05</b></div><div class="tr"><i style="width:5%"></i></div></div>
+        <div class="sl"><div class="row"><span>Max tokens</span><b>Unlimited</b></div></div>
+      </div>
+      <div class="comp" style="grid-column:2"><i data-i="clip" style="color:var(--mute)"></i><span class="chip"><i class="th"></i>bench-results.csv</span><span class="ph">Reply…</span><span class="btn a" style="padding:10px 16px">Send <i data-i="up" data-sw="2.2" style="width:15px;height:15px"></i></span></div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>A · Status pill</title><link rel="stylesheet" href="kit.css">
+<style>
+.mp { height: 36px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--w07); padding: 0 4px 0 12px; gap: 8px; font-size: 12.5px; font-weight: 500 }
+.mp .nm { color: var(--fg) } .mp .qq { color: var(--mute); font: 10.5px "SF Mono", monospace }
+.mp .act { height: 28px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; color: var(--soft); border-left: 1px solid rgba(255,255,255,.08); border-radius: 0 999px 999px 0 }
+.mp .act.load { color: var(--live) } .mp .act.err { color: var(--fault) }
+.mp .prog { width: 46px; height: 3px; border-radius: 9px; background: var(--w10); overflow: hidden } .mp .prog i { display: block; width: 62%; height: 100%; background: var(--warn) }
+.menu { right: 46px; bottom: calc(100% + 10px); width: 460px; padding: 6px }
+.menu .hd { padding: 12px 12px 10px; display: flex; align-items: center; gap: 10px }
+.menu .hd .bar-m { flex: 1 }
+.menu .s { padding: 10px 12px 6px; display: flex; align-items: center; justify-content: space-between }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px }
+.mrow .t { flex: 1; min-width: 0 } .mrow .t b { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--fg) }
+.mrow .t span { font-size: 11.5px; color: var(--mute); display: flex; gap: 6px; align-items: center; margin-top: 2px }
+.ok-t { color: var(--ok) } .warn-t { color: var(--warn) }
+.foot { border-top: 1px solid rgba(255,255,255,.06); margin-top: 4px; padding: 10px 12px 6px; display: flex; justify-content: space-between; color: var(--mute); font-size: 12px }
+</style></head><body><script src="kit.js"></script><script>
+function pill(state) {
+  const m = BY_STATE[state]
+  const act = {
+    ready: `<span class="act" title="Eject">${ic('eject', 14)}</span>`,
+    loading: `<span class="act"><span class="prog"><i></i></span>62%</span>`,
+    off: `<span class="act load">${ic('power', 14, '', 1.9)}Load</span>`,
+    error: `<span class="act err">${ic('refresh', 14)}Retry</span>`
+  }[state]
+  return `<span class="mp">${led(state)}<span class="nm">${m.name}</span><span class="qq">${m.q}</span>${ic('chevd', 13, '', 1.8)}${act}</span>`
+}
+const composer = (state) => `<div class="comp"><div class="ta">Message ${BY_STATE[state].name}…</div>
+  <div class="bar">${LEFT}<span class="sp"></span>${pill(state)}<span style="width:6px"></span><span class="send dis">${ic('up', 18, '', 2.2)}</span></div></div>`
+
+function row(m, { sel, hov } = {}) {
+  const right = m.state === 'ready'
+    ? `<span class="btn-s btn-eject">${ic('eject', 13)}Eject</span>`
+    : m.state === 'loading' ? `<span class="warn-t" style="font-size:12px">Loading…</span>`
+    : hov ? `<span class="btn-s btn-load">${ic('power', 13, '', 1.9)}Load</span>` : `<span class="q">${m.q}</span>`
+  const sub = m.state === 'ready' ? `<span class="ok-t">Loaded</span>· ${m.mem} · ${m.tps} · ${m.idle}`
+    : m.state === 'loading' ? `<span class="warn-t">Loading 62%</span>· ${m.size}`
+    : `${m.size} · needs ${m.mem} · ctx ${m.ctx}${m.vision ? ' · Vision' : ''}`
+  return `<div class="mrow ${sel ? 'sel' : ''} ${hov ? 'hov' : ''}">${led(m.state === 'ready' ? 'ready' : m.state === 'loading' ? 'loading' : 'off')}
+    <span class="av2" style="background:${m.color}">${m.name[0].toUpperCase()}</span>
+    <span class="t"><b>${m.name}${sel ? ` <span style="color:var(--live)">${ic('check', 13, '', 2.2)}</span>` : ''}</b><span>${sub}</span></span>${right}</div>`
+}
+const menu = () => `<div class="pop menu">
+  <div class="hd"><span class="cap">GPU memory</span><span class="bar-m"><i style="width:7%"></i></span><span class="mono" style="font-size:11px;color:var(--soft)">7.0 / 107.5 GB</span></div>
+  <div style="padding:0 6px 6px"><div style="height:38px;border-radius:12px;background:var(--w04);display:flex;align-items:center;gap:9px;padding:0 12px;color:var(--mute)">${ic('search', 15)}Search models</div></div>
+  <div class="s"><span class="cap">Loaded · 3</span><span style="font-size:12px;color:var(--mute)">Eject all</span></div>
+  ${row(MODELS[1], { sel: true })}${row(MODELS[2])}${row(MODELS[3])}
+  <div class="s"><span class="cap">On this Mac</span></div>
+  ${row(MODELS[0], { hov: true })}${row(MODELS[4])}${row(MODELS[5])}
+  <div class="foot"><span>Manage library</span><span>${ic('search', 12)} Model hub</span></div></div>`
+
+page({
+  name: 'A · Status pill',
+  label: 'One pill in the composer: light + name + quant, with Eject / Load / Retry built in. The menu lists loaded models first with memory, speed and Eject.',
+  chat: () => ({ composer: composer('ready'), overlay: MENU ? menu() : '' }),
+  control: composer
+})
+</script></body></html>

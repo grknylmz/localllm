@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-base font-sans text-fg;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2e312b;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::selection {
+  background: rgba(255, 91, 26, 0.35);
+}
+
+@layer components {
+  /* Panel with HUD corner brackets. */
+  .tile {
+    @apply relative rounded-tile border border-line bg-tile;
+  }
+  .tile::before,
+  .tile::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: #3d403a;
+    border-style: solid;
+    pointer-events: none;
+  }
+  .tile::before {
+    top: 8px;
+    left: 8px;
+    border-width: 1px 0 0 1px;
+  }
+  .tile::after {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1px 1px 0;
+  }
+  /* Solid lime tile for the one live metric on a screen. */
+  .tile-live {
+    @apply relative rounded-tile border border-live bg-live text-[#090a09];
+  }
+  .tile-live::before,
+  .tile-live::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: rgba(9, 10, 9, 0.35);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .tile-live::before {
+    top: 8px;
+    left: 8px;
+    border-width: 1px 0 0 1px;
+  }
+  .tile-live::after {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1px 1px 0;
+  }
+
+  /* Monospace uppercase caption used for tile headings and readouts. */
+  .hud-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.14em] text-mute;
+  }
+
+  /* Range input drawn as a tick ruler with an orange needle. */
+  .range-tick {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range-tick::-webkit-slider-runnable-track {
+    height: 7px;
+    border-bottom: 1px solid #2e312b;
+    background: repeating-linear-gradient(90deg, #2e312b 0 1px, transparent 1px 8px);
+  }
+  .range-tick::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 3px;
+    height: 14px;
+    margin-top: -4px;
+    border-radius: 1px;
+    background: #ff5b1a;
+    box-shadow: 0 0 6px rgba(255, 91, 26, 0.7);
+  }
+  .range-tick:focus-visible {
+    outline: none;
+  }
+  .range-tick:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(255, 91, 26, 0.35);
+  }
+
+  /* Two-thumb range: transparent inputs stacked over one shared tick track. */
+  .range-dual-track {
+    height: 7px;
+    border-bottom: 1px solid #2e312b;
+    background: repeating-linear-gradient(90deg, #2e312b 0 1px, transparent 1px 8px);
+  }
+  .range-dual {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 14px;
+    background: transparent;
+    pointer-events: none;
+  }
+  .range-dual::-webkit-slider-runnable-track {
+    height: 14px;
+    background: transparent;
+  }
+  .range-dual::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    pointer-events: auto;
+    width: 12px;
+    height: 12px;
+    margin-top: 1px;
+    border-radius: 9999px;
+    background: #ff5b1a;
+    box-shadow: 0 0 6px rgba(255, 91, 26, 0.7);
+    cursor: pointer;
+  }
+  .range-dual:focus-visible {
+    outline: none;
+  }
+  .range-dual:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(255, 91, 26, 0.35);
+  }
+}
+
+/* Rendered markdown */
+.markdown {
+  @apply text-[14.5px] leading-[1.66] text-[#d0d1cb];
+  overflow-wrap: anywhere;
+}
+.markdown > * + * {
+  @apply mt-3;
+}
+.markdown h1 {
+  @apply text-xl font-semibold tracking-tight text-fg;
+}
+.markdown h2 {
+  @apply text-lg font-semibold tracking-tight text-fg;
+}
+.markdown h3 {
+  @apply font-semibold text-fg;
+}
+.markdown ul {
+  @apply list-none pl-0;
+}
+.markdown ul > li {
+  @apply relative pl-[18px];
+}
+.markdown ul > li::before {
+  content: '›';
+  @apply absolute left-[2px] text-signal;
+}
+.markdown ol {
+  @apply list-decimal pl-6;
+}
+.markdown ol > li::marker {
+  @apply font-mono text-[12px] text-signal;
+}
+.markdown li + li {
+  @apply mt-1;
+}
+.markdown a {
+  @apply text-live underline decoration-live/40 underline-offset-2;
+}
+.markdown blockquote {
+  @apply border-l-2 border-signal pl-3 text-[#b4b6af];
+}
+.markdown strong {
+  @apply font-semibold text-fg;
+}
+.markdown :not(pre) > code {
+  @apply font-mono text-[12.5px] text-live;
+}
+.markdown pre {
+  @apply overflow-x-auto rounded-xl border border-line bg-[#070807] p-[14px] text-[12px] leading-[1.65];
+}
+.markdown pre code {
+  @apply font-mono;
+}
+.markdown pre code.hljs {
+  padding: 0;
+  background: transparent;
+}
+.markdown table {
+  @apply w-full border-collapse text-sm;
+}
+.markdown th {
+  @apply border-b border-line2 px-2 py-1.5 text-left font-mono text-[10.5px] font-normal uppercase tracking-[0.1em] text-mute;
+}
+.markdown td {
+  @apply border-b border-line px-2 py-1.5 text-left;
+}
+.markdown hr {
+  @apply border-line;
+}

@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+daemon/target/
+app/resources/llama/
+.DS_Store
+*.tsbuildinfo
+e2e-results/

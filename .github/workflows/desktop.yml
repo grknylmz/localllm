@@ -1,0 +1,80 @@
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Test and typecheck
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Daemon tests
+        run: cargo test --manifest-path daemon/Cargo.toml
+      - name: Install app dependencies
+        run: npm ci --prefix app
+      - name: Typecheck
+        run: npm --prefix app run typecheck
+
+  build:
+    name: macOS arm64 build
+    needs: check
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Cache llama.cpp
+        uses: actions/cache@v4
+        with:
+          path: app/resources/llama
+          key: llama-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('llama.version') }}
+      - name: Fetch llama.cpp
+        run: bash scripts/fetch-llama.sh
+      - name: Build daemon
+        run: cargo build --release --manifest-path daemon/Cargo.toml
+      - name: Build app
+        run: |
+          npm ci --prefix app
+          npm --prefix app run build
+          npm --prefix app run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocalLLM-macos-arm64
+          path: app/dist/*.dmg
+          if-no-files-found: error
+      - name: Attach DMG to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/dist/*.dmg
+          generate_release_notes: true

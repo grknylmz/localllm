@@ -1,0 +1,16 @@
+{
+  "name": "localllm-monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "cargo build --manifest-path daemon/Cargo.toml && npm --prefix app run dev",
+    "fetch-llama": "bash scripts/fetch-llama.sh",
+    "e2e": "cargo build --manifest-path daemon/Cargo.toml && node e2e/run.mjs",
+    "e2e:workspace": "cargo build --manifest-path daemon/Cargo.toml && node e2e/workspace-cases.mjs",
+    "e2e:harness": "cargo build --manifest-path daemon/Cargo.toml && node e2e/harness-cases.mjs",
+    "e2e:discover": "cargo build --manifest-path daemon/Cargo.toml && node e2e/discover-cases.mjs",
+    "e2e:docs": "cargo build --manifest-path daemon/Cargo.toml && node e2e/docs-cases.mjs",
+    "e2e:agents": "cargo build --manifest-path daemon/Cargo.toml && node e2e/agents-cases.mjs",
+    "e2e:agents:live": "cargo build --manifest-path daemon/Cargo.toml && node e2e/agents-live-cases.mjs",
+    "build": "bash scripts/fetch-llama.sh && cargo build --release --manifest-path daemon/Cargo.toml && npm --prefix app run build && npm --prefix app run dist"
+  }
+}

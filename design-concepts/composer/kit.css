@@ -1,0 +1,91 @@
+/* Shared shell for the composer / model-control concepts: the real app's palette and layout. */
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root {
+  --base: #090a09; --tile: #111311; --tile2: #181a17; --panel: #0d0f0d; --line: #20231f; --line2: #2e312b;
+  --fg: #e8e9e3; --soft: #b4b6af; --mute: #6f726b; --dim: #3b3e39;
+  --live: #d6ff3d; --ok: #3ddc84; --signal: #ff5b1a; --warn: #ffc53d; --fault: #ff6b6b;
+  --pop: #151714; --w04: rgba(255,255,255,.04); --w07: rgba(255,255,255,.07); --w10: rgba(255,255,255,.1);
+}
+html, body { background: #000 }
+body { font-family: -apple-system, "SF Pro Text", Inter, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; font-size: 13px }
+.mono { font-family: "SF Mono", ui-monospace, Menlo, monospace }
+.ic { width: 16px; height: 16px; flex: none }
+.frame { width: 1440px; height: 900px; background: var(--base); display: flex; flex-direction: column; position: relative; overflow: hidden }
+
+/* status bar */
+.status { height: 34px; flex: none; display: flex; align-items: center; border-bottom: 1px solid var(--line); font: 10.5px "SF Mono", Menlo, monospace; letter-spacing: .06em; color: var(--mute) }
+.status > span { padding: 0 14px; height: 100%; display: flex; align-items: center; gap: 6px; border-right: 1px solid var(--line) }
+.status b { color: var(--fg); font-weight: 400 }
+.status .seg { display: inline-flex; gap: 1px } .status .seg i { width: 4px; height: 9px; background: var(--dim) } .status .seg i.on { background: var(--signal) }
+.status .right { margin-left: auto; border-left: 1px solid var(--line); border-right: 0 }
+.led { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; background: var(--dim) }
+.led.err { background: var(--fault); box-shadow: 0 0 8px rgba(255,107,107,.6) }
+.led.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(61,220,132,.16), 0 0 8px rgba(61,220,132,.7) }
+.led.live { background: var(--live); box-shadow: 0 0 8px rgba(214,255,61,.6) }
+.led.warn { background: var(--warn); box-shadow: 0 0 8px rgba(255,197,61,.6) }
+.led.off { background: transparent; box-shadow: inset 0 0 0 1.5px #55584f }
+
+.body { flex: 1; display: flex; min-height: 0 }
+.rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 12px }
+.rail a { width: 52px; height: 46px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--mute); font: 8.5px "SF Mono", monospace; letter-spacing: .04em }
+.rail a.on { background: var(--live); color: #090a09 }
+.wrap { flex: 1; display: flex; gap: 12px; padding: 8px 14px 14px 0; min-width: 0 }
+.side { width: 256px; flex: none; border: 1px solid var(--line); background: var(--tile); border-radius: 18px; padding: 8px; display: flex; flex-direction: column; gap: 1px }
+.side .btn { height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 12px; color: var(--fg); font-size: 13.5px }
+.side .btn.mute { color: var(--soft) }
+.side .search { margin: 8px 2px 4px; height: 36px; border-radius: 12px; background: var(--w04); display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--mute) }
+.side .row { padding: 8px 10px; border-radius: 12px; color: var(--soft); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.side .row.on { background: var(--w07); color: var(--fg) }
+.side .sec { padding: 10px 10px 4px; font-size: 12px; color: var(--mute); font-weight: 500 }
+
+.chat { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 18px; display: flex; flex-direction: column; position: relative }
+.chat header { height: 58px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 24px }
+.chat header h1 { font-size: 14.5px; font-weight: 600; flex: 1; color: #e2e3dd }
+.iconbtn { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--mute) }
+.scroll { flex: 1; min-height: 0; overflow: hidden }
+.col { max-width: 780px; margin: 0 auto; padding: 8px 24px 0 }
+.user { display: flex; justify-content: flex-end; margin-bottom: 26px; padding-left: 12% }
+.user div { background: rgba(255,255,255,.075); border-radius: 22px; padding: 10px 16px; font-size: 15px; line-height: 1.6 }
+.asst { margin-bottom: 26px }
+.asst .meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 10px }
+.asst .av { width: 24px; height: 24px; border-radius: 50%; background: rgba(214,255,61,.1); color: var(--live); display: grid; place-items: center }
+.asst .meta b { font-weight: 500; color: #d0d1cb } .asst .meta span { color: var(--dim) }
+.md { font-size: 14.5px; line-height: 1.66; color: #d0d1cb }
+.md p + p, .md p + ul, .md ul + p { margin-top: 10px }
+.md ul { list-style: none } .md li { padding-left: 18px; position: relative } .md li + li { margin-top: 4px }
+.md li::before { content: ''; position: absolute; left: 3px; top: 10px; width: 6px; height: 6px; border-radius: 1px; background: var(--signal) }
+.md code { font: 12.5px "SF Mono", monospace; color: var(--live) }
+.md strong { color: var(--fg); font-weight: 600 }
+.trace { border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); border-radius: 12px; margin-bottom: 12px; overflow: hidden }
+.trace div { display: flex; gap: 10px; padding: 7px 12px; font: 11px "SF Mono", monospace; color: var(--mute) }
+.trace div + div { border-top: 1px solid rgba(255,255,255,.05) }
+.trace b { color: var(--fg); font-weight: 400 } .trace .r { margin-left: auto; display: flex; align-items: center; gap: 8px }
+.acts { display: flex; gap: 2px; margin: 8px 0 0 -6px; color: var(--mute); align-items: center }
+.acts i, .acts svg { margin: 6px } .acts .st { margin-left: auto; font: 10.5px "SF Mono", monospace; color: var(--mute) }
+
+/* composer */
+.dock { flex: none; padding: 0 24px 20px }
+.dock .inner { max-width: 780px; margin: 0 auto; position: relative }
+.comp { border-radius: 26px; border: 1px solid rgba(255,255,255,.06); background: #1a1c19; box-shadow: 0 18px 50px -12px rgba(0,0,0,.6) }
+.comp .ta { padding: 16px 20px 6px; font-size: 15px; color: var(--mute); line-height: 26px }
+.comp .bar { display: flex; align-items: center; gap: 2px; padding: 6px 10px 10px }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--soft); white-space: nowrap }
+.chip.on { background: rgba(214,255,61,.1); color: var(--live) }
+.chip.solid { background: var(--w07); color: var(--fg) }
+.chip .ic { width: 15px; height: 15px }
+.send { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--live); color: #090a09; flex: none }
+.send.dis { background: var(--w07); color: var(--mute) }
+.sp { flex: 1 }
+
+/* shared popover */
+.pop { position: absolute; background: var(--pop); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; box-shadow: 0 28px 70px -10px rgba(0,0,0,.8); z-index: 20 }
+.cap { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mute) }
+.q { font: 10px "SF Mono", monospace; background: var(--w07); color: var(--soft); padding: 2px 6px; border-radius: 6px; white-space: nowrap }
+.av2 { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 600; flex: none }
+.btn-s { height: 28px; padding: 0 11px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; white-space: nowrap }
+.btn-load { background: rgba(214,255,61,.12); color: var(--live) }
+.btn-eject { background: var(--w07); color: var(--soft) }
+.btn-ghost { color: var(--mute) }
+.bar-m { height: 4px; border-radius: 99px; background: var(--w07); overflow: hidden } .bar-m i { display: block; height: 100%; background: var(--ok); border-radius: 99px }
+.tag { position: absolute; left: 18px; bottom: 16px; z-index: 30; background: rgba(0,0,0,.75); border: 1px solid var(--line2); color: var(--soft); border-radius: 10px; padding: 8px 12px; font-size: 12px; max-width: 360px; line-height: 1.45 }
+.tag b { color: var(--fg); display: block; font-size: 13px; margin-bottom: 2px }

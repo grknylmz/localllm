@@ -1,0 +1,222 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>03 Instrument</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:"SF Mono",ui-monospace,Menlo,monospace;color:#d9dad4;-webkit-font-smoothing:antialiased;font-size:12px}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:#0a0b0a;margin-bottom:40px;display:flex;flex-direction:column}
+.frame::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.sans{font-family:-apple-system,"SF Pro Text",sans-serif}
+.ic{width:15px;height:15px;flex:none}
+:root{--acc:#ff5b1a;--ok:#a6f05a;--warn:#ffc53d;--mute:#6c6e69;--dim:#3a3c38;--line:#1f211e;--panel:#0f100f}
+.status{height:34px;border-bottom:1px solid var(--line);display:flex;align-items:center;font-size:11px;letter-spacing:.06em;color:var(--mute);position:relative;z-index:1;padding-left:84px}
+.status>span{padding:0 16px;border-right:1px solid var(--line);height:100%;display:flex;align-items:center;gap:8px}
+.status b{color:#d9dad4;font-weight:400}
+.status .acc{color:var(--acc)}
+.seg{display:inline-flex;gap:2px}.seg i{width:5px;height:10px;background:var(--dim)}.seg i.on{background:var(--ok)}.seg i.hot{background:var(--acc)}
+.lights{position:absolute;left:14px;top:11px;display:flex;gap:7px;z-index:3}
+.lights i{width:11px;height:11px;border-radius:50%;background:#262824}
+.main{flex:1;display:flex;min-height:0;position:relative;z-index:1}
+.rail{width:64px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:4px}
+.rail a{width:44px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;letter-spacing:.1em;color:var(--mute);position:relative}
+.rail a .ic{width:17px;height:17px}
+.rail a.on{color:#fff}
+.rail a.on::before{content:"";position:absolute;left:-10px;top:12px;bottom:12px;width:2px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.rail .badge{position:absolute;top:6px;right:4px;font-size:9px;color:#000;background:var(--acc);padding:0 3px}
+.br{position:relative}
+.br::before,.br::after{content:"";position:absolute;width:10px;height:10px;border-color:#4a4c47;border-style:solid}
+.br::before{top:-1px;left:-1px;border-width:1px 0 0 1px}
+.br::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+.lbl{font-size:10px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+/* chat */
+.list{width:250px;border-right:1px solid var(--line);padding:16px 0}
+.list .lbl{padding:0 16px 10px;display:flex;justify-content:space-between}
+.ci{padding:10px 16px;font-size:11.5px;color:#a3a59e;display:flex;gap:10px;border-left:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci span:first-child{color:var(--dim)}
+.ci.on{color:#fff;background:linear-gradient(90deg,rgba(255,91,26,.12),transparent);border-left-color:var(--acc)}
+.ci.on span:first-child{color:var(--acc)}
+.conv{flex:1;display:flex;flex-direction:column;min-width:0}
+.chead{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 28px}
+.chead h1{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.tagm{border:1px solid #2c2e2a;padding:4px 8px;font-size:10.5px;letter-spacing:.08em;color:#a3a59e;display:flex;align-items:center;gap:6px}
+.tagm .d{width:6px;height:6px;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.msgs{flex:1;padding:26px 28px;overflow:hidden}
+.m{margin-bottom:26px;display:grid;grid-template-columns:96px 1fr;gap:18px}
+.m .h{font-size:10px;letter-spacing:.12em;color:var(--mute);padding-top:3px;line-height:1.6}
+.m .h b{display:block;color:#fff;font-weight:500}
+.m.u .h b{color:var(--acc)}
+.m .t{font-size:14.5px;line-height:1.65;color:#cfd0ca;max-width:640px}
+.m.u .t{font-size:15px;color:#fff}
+.t p+p,.t p+ul,.t ul+pre{margin-top:12px}
+.t ul{list-style:none}.t li{padding-left:18px;position:relative}.t li::before{content:"›";position:absolute;left:2px;color:var(--acc)}
+.t code{font-family:"SF Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ok)}
+.t pre{margin-top:14px;padding:14px 16px;background:#070807;border:1px solid var(--line);font-size:12px;line-height:1.65;color:#cfd0ca}
+.t pre .p{color:var(--acc)}
+.think{font-size:10.5px;letter-spacing:.08em;color:var(--mute);border:1px dashed #2c2e2a;padding:7px 10px;margin-bottom:14px;display:flex;gap:14px}
+.think b{color:var(--warn);font-weight:400}
+.st{margin-top:14px;display:flex;gap:18px;font-size:10.5px;letter-spacing:.06em;color:var(--mute)}
+.st b{color:var(--ok);font-weight:400}
+.composer{margin:0 28px 22px;border:1px solid #2c2e2a;background:var(--panel);display:flex;align-items:center;gap:14px;padding:14px 16px}
+.composer .pr{color:var(--acc);font-size:15px}
+.composer .ph{flex:1;font-size:13.5px;color:var(--mute)}
+.composer .ph::after{content:"";display:inline-block;width:8px;height:15px;background:var(--acc);vertical-align:-3px;margin-left:4px;animation:none}
+.k{border:1px solid #2c2e2a;padding:3px 7px;font-size:10.5px;color:#a3a59e;letter-spacing:.06em}
+.exec{background:var(--acc);color:#000;padding:7px 14px;font-size:11px;font-weight:600;letter-spacing:.12em}
+/* telemetry */
+.tele{width:340px;border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);background:var(--panel);padding:14px}
+.big{font-size:38px;color:#fff;letter-spacing:-.02em;line-height:1;margin-top:10px}
+.big small{font-size:12px;color:var(--mute);letter-spacing:.06em;margin-left:6px}
+.bars{display:flex;height:10px;margin-top:10px;gap:2px}
+.bars i{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:10px;color:var(--mute);letter-spacing:.06em}
+.legend i{display:inline-block;width:7px;height:7px;margin-right:5px}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #1c1e1b;font-size:11.5px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--mute);letter-spacing:.06em}
+.tick{display:flex;align-items:center;gap:10px}
+.tick .tr{width:90px;height:6px;background:repeating-linear-gradient(90deg,#2a2c28 0 1px,transparent 1px 9px);position:relative;border-bottom:1px solid #2a2c28}
+.tick .tr i{position:absolute;top:-3px;width:2px;height:12px;background:var(--acc)}
+/* library */
+.lib{flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.memmap{border:1px solid var(--line);background:var(--panel);padding:18px}
+.cells{display:grid;grid-template-columns:repeat(60,1fr);gap:3px;margin-top:14px}
+.cells i{height:26px;background:#161815}
+.cells i.a{background:var(--acc);box-shadow:0 0 6px rgba(255,91,26,.35)}
+.cells i.b{background:#d9dad4}
+.cells i.c{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 5px)}
+.cells i.r{background:#262824}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:400;padding:9px 12px;border-bottom:1px solid #2c2e2a}
+td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:12px;color:#b7b9b2}
+td.nm{color:#fff;font-family:-apple-system,sans-serif;font-size:13.5px}
+td.nm small{display:block;font-family:"SF Mono",ui-monospace,monospace;font-size:10.5px;color:var(--mute);margin-top:2px}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.1em}
+.state i{width:7px;height:7px}
+.btnx{border:1px solid #2c2e2a;padding:5px 10px;font-size:10.5px;letter-spacing:.1em;color:#d9dad4}
+.btnx.acc{border-color:var(--acc);color:var(--acc)}
+.dlp{display:flex;gap:2px;margin-top:8px}.dlp i{flex:1;height:8px;background:#1b1d1a}.dlp i.on{background:var(--ok)}
+</style></head><body>
+
+<!-- ============ CHAT ============ -->
+<div class="frame" id="chat">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="status">
+    <span><b>LOCALLLM</b> // 0.4.0</span>
+    <span>SYS <b>M5 MAX · 128G</b></span>
+    <span>GPU <span class="seg"><i class="hot"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <b>21.4/89.6G</b></span>
+    <span>HOT <b>2</b></span>
+    <span>NET <b>↓ 34.2 MB/S</b></span>
+    <span style="margin-left:auto">DAEMON <b style="color:var(--ok)">● NOMINAL</b></span>
+    <span style="border:0"><b>14:02:37</b></span>
+  </div>
+  <div class="main">
+    <div class="rail">
+      <a><i data-i="search"></i>DSC</a><a><i data-i="download"></i>DL<span class="badge">2</span></a><a><i data-i="library"></i>LIB</a><a class="on"><i data-i="chat"></i>CHT</a><a><i data-i="compare"></i>CMP</a><a style="margin-top:auto;margin-bottom:10px"><i data-i="settings"></i>CFG</a>
+    </div>
+    <div class="list">
+      <div class="lbl"><span>Sessions · 24</span><span style="color:var(--acc)">+ NEW</span></div>
+      <div class="ci on"><span>01</span>Explain KV-cache quantization</div>
+      <div class="ci"><span>02</span>Rust lifetimes in async traits</div>
+      <div class="ci"><span>03</span>Summarise llama.cpp PR #9312</div>
+      <div class="ci"><span>04</span>Receipt OCR test (SmolVLM)</div>
+      <div class="ci"><span>05</span>Tokyo trip, 5 day plan</div>
+      <div class="ci"><span>06</span>SQL window functions</div>
+      <div class="ci"><span>07</span>Draft: release notes v0.4</div>
+      <div class="ci"><span>08</span>Gemma vs Qwen on JSON mode</div>
+      <div class="ci"><span>09</span>Metal shader debugging</div>
+    </div>
+    <div class="conv">
+      <div class="chead"><h1>Explain KV-cache quantization</h1><span class="tagm" style="margin-left:auto"><span class="d"></span>QWEN3.8-27B · Q4_K_M</span><span class="tagm">CTX 32K</span><span class="tagm">NGL 99</span></div>
+      <div class="msgs">
+        <div class="m u"><div class="h"><b>&gt; OPERATOR</b>14:02:11</div><div class="t sans">Why would I quantize the KV cache, and what does it cost me on a Mac?</div></div>
+        <div class="m"><div class="h"><b>&lt; QWEN3.8</b>14:02:12<br>612 TOK</div>
+          <div class="t sans">
+            <div class="think" style="font-family:'SF Mono',monospace"><span><b>◆ REASONING</b></span><span>4.2 S</span><span>1,284 CH</span><span style="margin-left:auto">[EXPAND]</span></div>
+            <p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p>
+            <ul><li>A 27B model at 32k context needs ~8 GB of KV cache in F16.</li><li><code>q8_0</code> halves that with negligible quality loss.</li><li><code>q4_0</code> quarters it; expect small drift on long recalls.</li></ul>
+<pre><span class="p">$</span> llama-server -m qwen3.8-27b-q4_k_m.gguf \
+    --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0</pre>
+            <div class="st" style="font-family:'SF Mono',monospace"><span>RATE <b>48.3 T/S</b></span><span>TTFT <b>0.21 S</b></span><span>STOP <b>EOS</b></span><span style="margin-left:auto;color:#a3a59e">[R] REGEN  [C] COPY</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="composer br"><span class="pr">❯</span><span class="ph sans">Transmit to Qwen3.8</span><span class="k">⌘U ATTACH</span><span class="exec">EXEC ↵</span></div>
+    </div>
+    <div class="tele">
+      <div class="card br"><div class="lbl">Throughput</div><div class="big">48.3<small>TOK/S</small></div>
+        <svg viewBox="0 0 300 54" style="width:100%;height:54px;margin-top:10px"><polyline fill="none" stroke="#ff5b1a" stroke-width="1.5" points="0,50 12,40 24,22 36,18 48,20 60,15 72,17 84,14 96,16 108,13 120,15 132,12 144,14 156,13 168,15 180,12 192,14 204,13 216,16 228,14 240,13 252,15 264,14 276,16 288,14 300,15"/><line x1="0" x2="300" y1="14" y2="14" stroke="#3a3c38" stroke-dasharray="2 4"/></svg>
+        <div class="legend"><span>PEAK 51.0</span><span>AVG 47.6</span><span>PREFILL 1,240 T/S</span></div></div>
+      <div class="card br"><div class="lbl">Context window</div><div class="big" style="font-size:26px">2,914<small>/ 32,768</small></div>
+        <div class="bars"><i style="width:3%;background:#d9dad4"></i><i style="width:2%;background:var(--warn)"></i><i style="width:4%;background:var(--acc)"></i><i style="flex:1;background:#1b1d1a"></i></div>
+        <div class="legend"><span><i style="background:#d9dad4"></i>SYS</span><span><i style="background:var(--warn)"></i>FILES</span><span><i style="background:var(--acc)"></i>DIALOG</span><span>8.9%</span></div></div>
+      <div class="card br"><div class="lbl" style="margin-bottom:6px">Sampler</div>
+        <div class="kv"><span>TEMP</span><span class="tick"><span class="tr"><i style="left:35%"></i></span>0.70</span></div>
+        <div class="kv"><span>TOP_P</span><span class="tick"><span class="tr"><i style="left:94%"></i></span>0.95</span></div>
+        <div class="kv"><span>TOP_K</span><span class="tick"><span class="tr"><i style="left:20%"></i></span>40</span></div>
+        <div class="kv"><span>MIN_P</span><span class="tick"><span class="tr"><i style="left:5%"></i></span>0.05</span></div>
+        <div class="kv"><span>MAX_TOK</span><span>∞</span></div></div>
+      <div class="card br"><div class="lbl" style="margin-bottom:6px">Memory · this model</div>
+        <div class="kv"><span>WEIGHTS</span><span>16.2 G</span></div><div class="kv"><span>KV CACHE</span><span>1.9 G <span style="color:var(--mute)">Q8_0</span></span></div><div class="kv"><span>HEADROOM</span><span style="color:var(--ok)">68.2 G</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LIBRARY / MODEL BAY ============ -->
+<div class="frame" id="library">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="status">
+    <span><b>LOCALLLM</b> // 0.4.0</span><span>SYS <b>M5 MAX · 128G</b></span>
+    <span>GPU <span class="seg"><i class="hot"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <b>21.4/89.6G</b></span>
+    <span>HOT <b>2</b></span><span>NET <b>↓ 34.2 MB/S</b></span><span style="margin-left:auto">DAEMON <b style="color:var(--ok)">● NOMINAL</b></span><span style="border:0"><b>14:05:02</b></span>
+  </div>
+  <div class="main">
+    <div class="rail">
+      <a><i data-i="search"></i>DSC</a><a><i data-i="download"></i>DL<span class="badge">2</span></a><a class="on"><i data-i="library"></i>LIB</a><a><i data-i="chat"></i>CHT</a><a><i data-i="compare"></i>CMP</a><a style="margin-top:auto;margin-bottom:10px"><i data-i="settings"></i>CFG</a>
+    </div>
+    <div class="lib">
+      <div class="memmap br">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <div><div class="lbl">Unified memory map · GPU budget</div><div class="big" style="font-size:30px">21.4<small>/ 89.6 GB ALLOCATED</small></div></div>
+          <div class="legend" style="margin:0"><span><i style="background:var(--acc)"></i>QWEN3.8-27B 18.1G</span><span><i style="background:#d9dad4"></i>SMOLVLM-256M 0.4G</span><span><i style="background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 5px)"></i>KV RESERVE 2.9G</span><span><i style="background:#262824"></i>FREE 68.2G</span></div>
+        </div>
+        <div class="cells" id="cells"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--mute);letter-spacing:.08em"><span>0</span><span>22.4</span><span>44.8</span><span>67.2</span><span>89.6 GB ▏LIMIT</span></div>
+      </div>
+      <div class="br" style="border:1px solid var(--line);background:var(--panel);flex:1">
+        <table>
+          <tr><th>#</th><th>Model</th><th>Quant</th><th>Size</th><th>Arch</th><th>Ctx</th><th>Vision</th><th>State</th><th></th></tr>
+          <tr><td style="color:var(--acc)">01</td><td class="nm">Qwen3.8-27B<small>unsloth/Qwen3.8-27B-GGUF</small></td><td>Q4_K_M</td><td>16.2G</td><td>qwen3</td><td>32K<span style="color:var(--dim)">/128K</span></td><td style="color:var(--dim)">—</td><td><span class="state" style="color:var(--ok)"><i style="background:var(--ok);box-shadow:0 0 8px var(--ok)"></i>HOT</span></td><td><span class="btnx">EJECT</span></td></tr>
+          <tr><td style="color:var(--acc)">02</td><td class="nm">SmolVLM-256M-Instruct<small>ggml-org/SmolVLM-256M-Instruct-GGUF</small></td><td>Q8_0</td><td>167M</td><td>llama</td><td>8K</td><td style="color:var(--ok)">◉ MMPROJ</td><td><span class="state" style="color:var(--ok)"><i style="background:var(--ok);box-shadow:0 0 8px var(--ok)"></i>HOT</span></td><td><span class="btnx">EJECT</span></td></tr>
+          <tr><td style="color:var(--dim)">03</td><td class="nm">gemma-4-26B-A4B-it<small>unsloth/gemma-4-26B-A4B-it-GGUF</small></td><td>Q4_K_M</td><td>15.6G</td><td>gemma4</td><td>8K<span style="color:var(--dim)">/128K</span></td><td style="color:var(--ok)">◉ MMPROJ</td><td><span class="state" style="color:var(--warn)"><i style="background:var(--warn)"></i>SPOOLING 64%</span></td><td><span class="btnx">ABORT</span></td></tr>
+          <tr><td style="color:var(--dim)">04</td><td class="nm">Qwen3-0.6B<small>unsloth/Qwen3-0.6B-GGUF</small></td><td>Q8_0</td><td>610M</td><td>qwen3</td><td>4K<span style="color:var(--dim)">/40K</span></td><td style="color:var(--dim)">—</td><td><span class="state" style="color:var(--mute)"><i style="background:var(--dim)"></i>COLD</span></td><td><span class="btnx acc">LOAD</span></td></tr>
+          <tr><td style="color:var(--dim)">05</td><td class="nm">llama3.2<small>ollama/library/llama3.2:3b</small></td><td>Q4_K_M</td><td>1.9G</td><td>llama</td><td>8K<span style="color:var(--dim)">/128K</span></td><td style="color:var(--dim)">—</td><td><span class="state" style="color:var(--mute)"><i style="background:var(--dim)"></i>COLD</span></td><td><span class="btnx acc">LOAD</span></td></tr>
+          <tr><td style="color:var(--dim)">06</td><td class="nm">Ornith-1.5-9B<small>ornith-ai/Ornith-1.5-9B-GGUF</small></td><td>Q6_K</td><td>7.4G</td><td>ornith</td><td>16K<span style="color:var(--dim)">/64K</span></td><td style="color:var(--dim)">—</td><td><span class="state" style="color:#ff6b6b"><i style="background:#ff6b6b"></i>FAULT</span></td><td><span class="btnx">LOG</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="tele">
+      <div class="lbl">Transfers · 2 active</div>
+      <div class="card br"><div style="display:flex;justify-content:space-between"><span style="color:#fff" class="sans">gemma-4-26B-A4B-it</span><span style="color:var(--mute)">Q4_K_M</span></div>
+        <div class="big" style="font-size:24px">64<small>% · 9.98/15.6G</small></div>
+        <div class="dlp" id="dlp1"></div>
+        <div class="legend"><span>34.2 MB/S</span><span>ETA 02:44</span><span>HF</span><span style="margin-left:auto;color:#d9dad4">[P] PAUSE</span></div></div>
+      <div class="card br"><div style="display:flex;justify-content:space-between"><span style="color:#fff" class="sans">qwen3:0.6b</span><span style="color:var(--mute)">Q4_K_M</span></div>
+        <div class="big" style="font-size:24px;color:var(--mute)">QUEUED</div>
+        <div class="legend"><span>OLLAMA</span><span>523 MB</span><span>SLOT 3/2</span></div></div>
+      <div class="lbl" style="margin-top:8px">Event log</div>
+      <div style="font-size:10.5px;line-height:1.9;color:var(--mute)">
+        <div><span style="color:var(--dim)">14:04:51</span> runtime.status qwen3.8-27b <span style="color:var(--ok)">ready</span></div>
+        <div><span style="color:var(--dim)">14:04:12</span> model.added smolvlm-256m</div>
+        <div><span style="color:var(--dim)">14:03:58</span> download.status gemma-4 <span style="color:var(--warn)">downloading</span></div>
+        <div><span style="color:var(--dim)">14:01:30</span> runtime.status ornith-9b <span style="color:#ff6b6b">error</span></div>
+        <div><span style="color:var(--dim)">13:59:02</span> evict lru llama3.2</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const c=document.getElementById('cells');let h='';for(let i=0;i<120;i++){const cls=i<24?'a':i<25?'b':i<29?'c':'r';h+=`<i class="${cls}"></i>`}c.innerHTML=h;
+const d=document.getElementById('dlp1');let s='';for(let i=0;i<40;i++)s+=`<i class="${i<26?'on':''}"></i>`;d.innerHTML=s;
+</script>
+<script src="icons.js"></script>
+</body></html>

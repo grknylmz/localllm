@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>02 Command</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:-apple-system,"SF Pro Text","Inter",sans-serif;color:#ededf0;-webkit-font-smoothing:antialiased}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:#08080a;margin-bottom:40px}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.ic{width:16px;height:16px;flex:none}
+:root{--mute:#8a8a94;--dim:#55555e;--line:rgba(255,255,255,.07);--g1:#8b7bff;--g2:#3ee0d0}
+.glow{position:absolute;left:50%;bottom:-380px;width:1100px;height:620px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(139,123,255,.20),rgba(62,224,208,.07) 55%,transparent 75%);pointer-events:none}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,transparent,black 40%,transparent);pointer-events:none}
+.lights{position:absolute;left:20px;top:20px;display:flex;gap:8px;z-index:5}
+.lights i{width:12px;height:12px;border-radius:50%;background:#2a2a30}
+/* island */
+.island{position:absolute;top:14px;left:50%;transform:translateX(-50%);height:40px;display:flex;align-items:center;gap:4px;padding:0 6px 0 14px;border-radius:14px;background:rgba(22,22,26,.85);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.5);font-size:13px;z-index:4}
+.orb{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 200deg,var(--g1),var(--g2),var(--g1));box-shadow:0 0 12px rgba(139,123,255,.7)}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--mute);padding:0 10px 0 8px}
+.crumb b{color:#fff;font-weight:500}
+.sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.model{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.04)}
+.live{width:7px;height:7px;border-radius:50%;background:#3ee08a;box-shadow:0 0 8px #3ee08a}
+.kbd{font-family:"SF Mono",ui-monospace,monospace;font-size:11px;color:var(--mute);padding:3px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.cornerL{position:absolute;left:96px;top:24px;display:flex;gap:14px;font-size:12px;color:var(--dim);z-index:3}
+.cornerR{position:absolute;right:22px;top:24px;display:flex;gap:16px;font-size:11.5px;color:var(--dim);z-index:3;align-items:center}
+.cornerR .mono b{color:var(--mute);font-weight:400}
+/* conversation */
+.conv{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:720px}
+.u{margin-left:auto;width:fit-content;max-width:520px;padding:12px 16px;border-radius:18px 18px 6px 18px;background:#18181d;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:1.5}
+.a{margin-top:28px;font-size:15px;line-height:1.7;color:#d8d8de}
+.a p+p,.a p+ul,.a ul+pre{margin-top:14px}
+.a ul{padding-left:20px}.a li::marker{color:var(--g1)}
+.a code{font-family:"SF Mono",ui-monospace,monospace;font-size:13px;color:#c9c3ff;background:rgba(139,123,255,.1);padding:1px 5px;border-radius:5px}
+.a pre{margin-top:16px;border-radius:14px;background:#0f0f13;box-shadow:inset 0 0 0 1px var(--line);padding:0;overflow:hidden}
+.a pre .bar{display:flex;justify-content:space-between;padding:9px 14px;font-size:11.5px;color:var(--dim);border-bottom:1px solid var(--line);font-family:-apple-system,sans-serif}
+.a pre code{display:block;background:none;color:#cfcfd6;padding:14px 16px;font-size:12.5px;line-height:1.65;border-radius:0}
+.a pre .k{color:#3ee0d0}
+.think{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);padding:6px 12px 6px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
+.think .ic{color:var(--g1)}
+.foot{margin-top:16px;display:flex;align-items:center;gap:16px;font-size:12px;color:var(--dim)}
+.foot .ic{width:15px;height:15px}
+.foot .sp{display:flex;gap:2px;align-items:flex-end;height:14px}
+.foot .sp i{width:3px;border-radius:1px;background:linear-gradient(var(--g2),var(--g1))}
+/* composer */
+.composer{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:760px;border-radius:22px;padding:1px;background:linear-gradient(120deg,rgba(139,123,255,.7),rgba(255,255,255,.08) 35%,rgba(255,255,255,.08) 65%,rgba(62,224,208,.6));box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(139,123,255,.12)}
+.composer .in{border-radius:21px;background:#111115;padding:14px 14px 12px 18px}
+.composer .ph{font-size:15px;color:var(--dim);height:30px}
+.composer .row{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.pill .ic{width:14px;height:14px}
+.send{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center}
+.ctx{font-size:11px;color:var(--dim);margin-left:auto;display:flex;align-items:center;gap:8px}
+.ring{width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--g1) 0 9%,rgba(255,255,255,.1) 9% 100%);-webkit-mask:radial-gradient(circle,transparent 5px,#000 5.5px)}
+/* palette */
+.dim{position:absolute;inset:0;background:rgba(4,4,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:6}
+.pal{position:absolute;top:110px;left:50%;transform:translateX(-50%);width:1040px;height:620px;border-radius:20px;background:rgba(18,18,22,.96);box-shadow:0 0 0 1px rgba(255,255,255,.09),0 40px 120px rgba(0,0,0,.8),0 0 80px rgba(139,123,255,.12);z-index:7;display:flex;flex-direction:column;overflow:hidden}
+.pin{display:flex;align-items:center;gap:12px;height:62px;padding:0 20px;border-bottom:1px solid var(--line);font-size:19px}
+.pin .ic{width:20px;height:20px;color:var(--mute)}
+.caret{display:inline-block;width:2px;height:22px;background:var(--g1);vertical-align:-4px;margin-left:1px;box-shadow:0 0 8px var(--g1)}
+.scopes{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.scope{font-size:12px;color:var(--mute);padding:5px 11px;border-radius:8px}
+.scope.on{color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pbody{flex:1;display:grid;grid-template-columns:480px 1fr;min-height:0}
+.res{border-right:1px solid var(--line);padding:8px;overflow:hidden}
+.grp{font-size:11px;color:var(--dim);padding:12px 12px 6px;letter-spacing:.02em}
+.item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-size:13.5px}
+.item .av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none}
+.item .s{color:var(--dim);font-size:12px}
+.item .r{margin-left:auto;font-size:11.5px;color:var(--dim)}
+.item.on{background:linear-gradient(90deg,rgba(139,123,255,.16),rgba(139,123,255,.04));box-shadow:inset 0 0 0 1px rgba(139,123,255,.25)}
+.prev{padding:22px 26px;overflow:hidden}
+.prev h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.prev .by{color:var(--mute);font-size:13px;margin-top:4px}
+.chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.chips span{font-size:11.5px;padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);color:#c8c8d0}
+.qs{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.q{padding:12px;border-radius:12px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px var(--line)}
+.q .n{font-family:"SF Mono",ui-monospace,monospace;font-size:12.5px}
+.q .z{font-size:12px;color:var(--mute);margin-top:3px}
+.q .f{margin-top:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.06);position:relative}
+.q .f i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:#3ee08a}
+.q.rec{background:linear-gradient(160deg,rgba(139,123,255,.18),rgba(62,224,208,.06));box-shadow:inset 0 0 0 1px rgba(139,123,255,.45)}
+.q.rec .z b{color:#c9c3ff;font-weight:500}
+.mem{margin-top:22px;font-size:12px;color:var(--mute)}
+.memb{margin-top:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.05);display:flex;overflow:hidden}
+.memb i{height:100%}
+.pfoot{height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 16px;font-size:12px;color:var(--dim)}
+.pfoot span{display:flex;gap:6px;align-items:center}
+</style></head><body>
+
+<!-- ============ CHAT ============ -->
+<div class="frame" id="chat">
+  <div class="glow"></div><div class="grain"></div>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="cornerL"><span>History</span><span class="kbd">⌘H</span></div>
+  <div class="island">
+    <div class="orb"></div>
+    <div class="crumb">Chat <span style="opacity:.5">/</span> <b>Explain KV-cache quantization</b></div>
+    <div class="sep"></div>
+    <div class="model"><span class="live"></span><span>Qwen3.8-27B</span><span class="mono" style="color:var(--mute);font-size:11.5px">Q4_K_M</span><i data-i="chevd" style="width:14px;height:14px;color:var(--mute)"></i></div>
+    <div class="sep"></div>
+    <span class="kbd" style="margin-right:4px">⌘K</span>
+  </div>
+  <div class="cornerR"><span class="mono"><b>GPU</b> 21.4/89.6G</span><span class="mono"><b>↓</b> 34 MB/s</span><i data-i="settings" style="color:var(--mute)"></i></div>
+
+  <div class="conv">
+    <div class="u">Why would I quantize the KV cache, and what does it cost me on a Mac?</div>
+    <div class="a">
+      <div class="think"><i data-i="sparkle"></i>Reasoned for 4.2s <i data-i="chev" style="width:12px;height:12px"></i></div>
+      <p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p>
+      <ul><li>A 27B model at 32k context needs ~8 GB of KV cache in F16.</li><li><code>q8_0</code> halves that with negligible quality loss.</li><li><code>q4_0</code> quarters it; expect small drift on long recalls.</li></ul>
+      <pre><div class="bar"><span>bash</span><span><i data-i="copy" style="width:13px;height:13px;vertical-align:-2px"></i> Copy</span></div><code><span class="k">llama-server</span> -m qwen3.8-27b-q4_k_m.gguf \
+  --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0</code></pre>
+      <div class="foot"><span class="sp"><i style="height:6px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:12px"></i><i style="height:14px"></i><i style="height:13px"></i><i style="height:14px"></i></span><span class="mono">48.3 tok/s · 612 tok · 0.21s</span><i data-i="copy"></i><i data-i="refresh"></i></div>
+    </div>
+  </div>
+
+  <div class="composer"><div class="in">
+    <div class="ph">Ask Qwen3.8 anything — or type / for commands</div>
+    <div class="row">
+      <span class="pill"><i data-i="clip"></i>Attach</span>
+      <span class="pill"><i data-i="brain"></i>Thinking</span>
+      <span class="pill mono" style="font-size:11.5px">temp 0.70</span>
+      <span class="ctx mono"><span class="ring"></span>2.9k / 32k</span>
+      <span class="send" style="margin-left:6px"><i data-i="up" data-sw="2.2"></i></span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ COMMAND PALETTE / DISCOVER ============ -->
+<div class="frame" id="palette">
+  <div class="glow"></div><div class="grain"></div>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="island"><div class="orb"></div><div class="crumb">Chat <span style="opacity:.5">/</span> <b>Explain KV-cache quantization</b></div><div class="sep"></div><div class="model"><span class="live"></span><span>Qwen3.8-27B</span></div><div class="sep"></div><span class="kbd" style="margin-right:4px">⌘K</span></div>
+  <div class="conv" style="opacity:.9"><div class="u">Why would I quantize the KV cache, and what does it cost me on a Mac?</div><div class="a"><p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p></div></div>
+  <div class="dim"></div>
+  <div class="pal">
+    <div class="pin"><i data-i="search"></i><span>qwen3 0.6b<span class="caret"></span></span><span style="margin-left:auto" class="kbd">esc</span></div>
+    <div class="scopes"><span class="scope on">All</span><span class="scope">Hugging Face</span><span class="scope">Ollama</span><span class="scope">ModelScope</span><span class="scope">Library</span><span class="scope">Chats</span><span class="scope">Actions</span></div>
+    <div class="pbody">
+      <div class="res">
+        <div class="grp">MODELS · HUGGING FACE</div>
+        <div class="item on"><span class="av" style="background:linear-gradient(135deg,#6d5dfc,#3ee0d0)">Q3</span><div><div>Qwen3-0.6B-GGUF</div><div class="s">unsloth · 272k ↓</div></div><span class="r">Fits ✓</span></div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:#aaa">Q3</span><div><div>Qwen3-0.6B-128K-GGUF</div><div class="s">unsloth · 41.8k ↓</div></div><span class="r">Fits</span></div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:#aaa">Q3</span><div><div>Qwen3-Embedding-0.6B-GGUF</div><div class="s">unsloth · 31.2k ↓</div></div><span class="r">Fits</span></div>
+        <div class="grp">MODELS · OLLAMA</div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:#aaa">ol</span><div><div>qwen3:0.6b</div><div class="s">library · 9 tags</div></div><span class="r">Fits</span></div>
+        <div class="grp">ACTIONS</div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:var(--g2)"><i data-i="download"></i></span><div>Download Qwen3-0.6B · Q8_0 <span class="s">recommended</span></div><span class="r kbd">↵</span></div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:var(--g1)"><i data-i="compare"></i></span><div>Compare with Qwen3.8-27B</div><span class="r kbd">⌘↵</span></div>
+        <div class="grp">CHATS</div>
+        <div class="item"><span class="av" style="background:#1d1d24;color:#aaa"><i data-i="chat"></i></span><div><div>Draft-model speculative decoding</div><div class="s">Nov 18 · “…use <b style="color:#c9c3ff;font-weight:500">qwen3 0.6b</b> as the draft…”</div></div></div>
+      </div>
+      <div class="prev">
+        <h3>Qwen3-0.6B</h3>
+        <div class="by">unsloth / Qwen3-0.6B-GGUF · updated Sep 25</div>
+        <div class="chips"><span>qwen3</span><span>40K ctx</span><span>apache-2.0</span><span>thinking</span><span>149 ♥</span></div>
+        <p style="margin-top:16px;font-size:13.5px;line-height:1.6;color:#b4b4bd">Dense 0.6B model with switchable thinking. Ideal as a router, extractor, or draft model for speculative decoding.</p>
+        <div class="grp" style="padding:22px 0 8px">QUANTS</div>
+        <div class="qs">
+          <div class="q"><div class="n">Q4_K_M</div><div class="z">378 MB</div><div class="f"><i style="width:25%"></i></div></div>
+          <div class="q"><div class="n">Q5_K_M</div><div class="z">424 MB</div><div class="f"><i style="width:30%"></i></div></div>
+          <div class="q"><div class="n">Q6_K</div><div class="z">472 MB</div><div class="f"><i style="width:36%"></i></div></div>
+          <div class="q rec"><div class="n">Q8_0</div><div class="z">610 MB · <b>best</b></div><div class="f"><i style="width:52%;background:linear-gradient(90deg,var(--g1),var(--g2))"></i></div></div>
+          <div class="q"><div class="n">UD-Q8_K_XL</div><div class="z">805 MB</div><div class="f"><i style="width:70%"></i></div></div>
+          <div class="q"><div class="n">BF16</div><div class="z">1.1 GB</div><div class="f"><i style="width:100%"></i></div></div>
+          <div class="q"><div class="n">Q3_K_M</div><div class="z">347 MB</div><div class="f"><i style="width:22%"></i></div></div>
+          <div class="q"><div class="n">IQ4_XS</div><div class="z">352 MB</div><div class="f"><i style="width:23%"></i></div></div>
+        </div>
+        <div class="mem">GPU memory after load <span class="mono" style="float:right;color:#d8d8de">22.0 / 89.6 GB</span></div>
+        <div class="memb"><i style="width:18%;background:#3a3a44"></i><i style="width:6%;background:#55555f"></i><i style="width:.8%;background:linear-gradient(90deg,var(--g1),var(--g2));box-shadow:0 0 8px var(--g1)"></i></div>
+      </div>
+    </div>
+    <div class="pfoot"><span><span class="kbd">↑↓</span>navigate</span><span><span class="kbd">↵</span>download</span><span><span class="kbd">⌘↵</span>download &amp; chat</span><span><span class="kbd">tab</span>quant</span><span style="margin-left:auto">18 results in 140 ms</span></div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>

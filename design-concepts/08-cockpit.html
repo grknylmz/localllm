@@ -1,0 +1,188 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>08 Cockpit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:-apple-system,"SF Pro Display",sans-serif;color:#e9ebf2;-webkit-font-smoothing:antialiased}
+.frame{width:1440px;height:900px;position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 50% 120%,#1a1408 0,transparent 60%),#0a0b0f;margin-bottom:40px;display:flex;flex-direction:column}
+.m{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.ic{width:16px;height:16px;flex:none}
+:root{--am:#ffb020;--am2:#ff7a1a;--ok:#5cf2a6;--tile:#11131a;--t2:#171a23;--line:#1f2330;--mute:#7a8094;--dim:#3a3f50}
+.lights{position:absolute;left:20px;top:20px;display:flex;gap:8px;z-index:3}.lights i{width:12px;height:12px;border-radius:50%;background:#232633}
+.bar{height:58px;display:flex;align-items:center;gap:8px;padding:0 18px 0 96px}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;font-size:13px;color:var(--mute)}
+.tab.on{background:var(--t2);color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.tab .ic{width:15px;height:15px}
+.tab .b{font-size:10px;background:var(--am);color:#0a0b0f;border-radius:6px;padding:1px 5px;font-weight:700}
+.right{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:11px;color:var(--mute)}
+.right b{color:#e9ebf2;font-weight:500}
+.dash{flex:1;display:grid;gap:12px;padding:0 16px 16px;min-height:0}
+.t{background:linear-gradient(180deg,#13151d,#0f1118);border:1px solid var(--line);border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.lbl{font-family:"SF Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.lbl .r{margin-left:auto}
+.gauge{position:relative;width:100%;display:flex;justify-content:center;margin-top:6px}
+.gauge .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:22px}
+.gauge .v{font-size:40px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.gauge .gu{font-family:"SF Mono",monospace;font-size:10px;letter-spacing:.12em;color:var(--mute);margin-top:4px}
+.kv{display:flex;justify-content:space-between;font-family:"SF Mono",monospace;font-size:11px;padding:7px 0;border-top:1px solid var(--line)}
+.kv span:first-child{color:var(--mute);letter-spacing:.08em}
+.vbar{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:10px}
+.vbar div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vbar .col{width:100%;border-radius:6px;background:var(--t2);position:relative;overflow:hidden;height:100%}
+.vbar .col i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--am2),var(--am));border-radius:6px}
+.vbar span{font-family:"SF Mono",monospace;font-size:9.5px;color:var(--mute);letter-spacing:.06em}
+.vbar b{font-family:"SF Mono",monospace;font-size:11px;font-weight:500}
+/* chat */
+.conv{padding:0}
+.chd{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.chd h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:6px 11px;border-radius:999px;background:var(--t2);box-shadow:inset 0 0 0 1px var(--line);color:#c9ccd8}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.msgs{flex:1;padding:24px 34px;overflow:hidden}
+.u{margin-left:auto;width:fit-content;max-width:470px;padding:12px 16px;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,var(--am),var(--am2));color:#140c00;font-size:15px;line-height:1.45;font-weight:500}
+.a{margin-top:22px;font-size:14.5px;line-height:1.66;color:#cfd2dd}
+.a p+p,.a p+ul,.a ul+pre{margin-top:12px}
+.a ul{padding-left:20px}.a li::marker{color:var(--am)}
+.a code{font-family:"SF Mono",monospace;font-size:12.5px;color:var(--am);background:rgba(255,176,32,.1);padding:1px 5px;border-radius:5px}
+.a pre{margin-top:14px;padding:14px 16px;border-radius:14px;background:#08090d;border:1px solid var(--line);font-family:"SF Mono",monospace;font-size:12px;line-height:1.65}
+.a pre .k{color:var(--am)}
+.think{display:inline-flex;gap:10px;align-items:center;font-family:"SF Mono",monospace;font-size:10.5px;letter-spacing:.08em;color:var(--mute);padding:6px 11px;border-radius:999px;background:var(--t2);margin-bottom:12px}
+.think b{color:var(--am);font-weight:500}
+.comp{margin:0 18px 18px;display:flex;align-items:center;gap:10px;border-radius:18px;background:#0b0c11;border:1px solid #2a2f3e;padding:10px 10px 10px 16px}
+.comp .ph{flex:1;color:var(--mute);font-size:14.5px}
+.go{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--am),var(--am2));color:#140c00;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(255,150,30,.35)}
+.chip{display:flex;gap:6px;align-items:center;font-size:12px;padding:5px 10px;border-radius:10px;background:var(--t2)}
+.ci{padding:10px 12px;border-radius:12px;font-size:13px;color:#b5b9c7}
+.ci small{display:block;font-family:"SF Mono",monospace;font-size:10px;color:var(--mute);margin-top:2px;letter-spacing:.04em}
+.ci.on{background:var(--t2);color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+/* downloads */
+.slot{border-radius:18px;background:var(--t2);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:6px}
+.slot.on{border-color:rgba(255,176,32,.4);box-shadow:0 0 40px rgba(255,150,30,.08) inset}
+.dlrow{display:grid;grid-template-columns:28px 1fr 120px 200px 110px 90px;align-items:center;gap:14px;padding:13px 6px;border-top:1px solid var(--line);font-size:13.5px}
+.dlrow .s{font-family:"SF Mono",monospace;font-size:10.5px;color:var(--mute);letter-spacing:.04em}
+.pb{height:8px;border-radius:4px;background:#1d2130;overflow:hidden}.pb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--am2),var(--am))}
+.stt{font-family:"SF Mono",monospace;font-size:10px;letter-spacing:.12em;display:flex;gap:6px;align-items:center}
+.stt i{width:7px;height:7px;border-radius:50%}
+.btn{font-family:"SF Mono",monospace;font-size:10px;letter-spacing:.1em;padding:6px 10px;border-radius:9px;background:var(--t2);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+</style></head><body>
+
+<!-- CHAT -->
+<div class="frame" id="chat">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="bar">
+    <span class="tab"><i data-i="home"></i>Home</span><span class="tab"><i data-i="search"></i>Discover</span><span class="tab"><i data-i="download"></i>Downloads<span class="b">2</span></span><span class="tab"><i data-i="library"></i>Library</span><span class="tab on"><i data-i="chat"></i>Chat</span><span class="tab"><i data-i="compare"></i>Compare</span>
+    <div class="right m"><span>M5 MAX <b>128G</b></span><span>GPU <b>21.4/89.6G</b></span><span style="color:var(--ok)">● DAEMON</span><i data-i="settings"></i></div>
+  </div>
+  <div class="dash" style="grid-template-columns:240px 270px 1fr 270px;grid-template-rows:1fr 1fr">
+    <div class="t" style="grid-row:span 2;padding:14px 10px">
+      <div class="lbl" style="padding:4px 8px 10px">Sessions<span class="r" style="color:var(--am)">+ NEW</span></div>
+      <div class="ci on">Explain KV-cache quantization<small>QWEN3.8 · NOW</small></div>
+      <div class="ci">Rust lifetimes in async traits<small>QWEN3.8 · 11:40</small></div>
+      <div class="ci">Summarise llama.cpp PR #9312<small>GEMMA 4 · TUE</small></div>
+      <div class="ci">Receipt OCR test<small>SMOLVLM · TUE</small></div>
+      <div class="ci">Tokyo trip, 5 day plan<small>QWEN3.8 · MON</small></div>
+      <div class="ci">SQL window functions<small>ORNITH · NOV 21</small></div>
+      <div class="ci">Gemma vs Qwen on JSON<small>GEMMA 4 · NOV 18</small></div>
+    </div>
+    <div class="t">
+      <div class="lbl"><i data-i="bolt"></i>Throughput</div>
+      <div class="gauge"><svg width="220" height="150" viewBox="0 0 220 150"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#1d2130" stroke-width="14" stroke-linecap="round"/>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="335" stroke-dashoffset="67"/>
+        <g stroke="#3a3f50" stroke-width="2">
+          <line x1="110" y1="20" x2="110" y2="28"/><line x1="40" y1="70" x2="47" y2="74"/><line x1="180" y1="70" x2="173" y2="74"/>
+        </g></svg>
+        <div class="c"><div class="v">48.3</div><div class="gu">TOK / S</div></div></div>
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="width:100%;height:60px;margin-top:14px"><defs><linearGradient id="sp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".35"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient></defs><path d="M0,56 L20,40 40,18 60,14 80,17 100,11 120,14 140,10 160,13 180,10 200,12 220,9 240,12 260,10 280,12 300,10 L300,60 L0,60Z" fill="url(#sp)"/><polyline fill="none" stroke="#ffb020" stroke-width="1.5" points="0,56 20,40 40,18 60,14 80,17 100,11 120,14 140,10 160,13 180,10 200,12 220,9 240,12 260,10 280,12 300,10"/></svg>
+      <div class="kv" style="margin-top:auto"><span>PEAK</span><span>51.0</span></div><div class="kv"><span>TTFT</span><span>0.21 S</span></div>
+    </div>
+    <div class="t conv" style="grid-row:span 2">
+      <div class="chd"><h2>Explain KV-cache quantization</h2><span class="pill" style="margin-left:auto"><span class="d"></span>Qwen3.8-27B · Q4_K_M</span><i data-i="chevd" style="color:var(--mute)"></i></div>
+      <div class="msgs">
+        <div class="u">Why would I quantize the KV cache, and what does it cost me on a Mac?</div>
+        <div class="a">
+          <div class="think"><b>◆ REASONED</b>4.2 S · 1,284 CH ▾</div>
+          <p>KV-cache quantization stores attention keys and values at lower precision, so long contexts fit in unified memory without touching the weights.</p>
+          <ul><li>A 27B model at 32k context needs ~8 GB of KV cache in F16.</li><li><code>q8_0</code> halves that with negligible quality loss.</li><li><code>q4_0</code> quarters it; expect small drift on long recalls.</li></ul>
+          <pre><span class="k">llama-server</span> -m qwen3.8-27b-q4_k_m.gguf \
+  --ctx-size 32768 --cache-type-k q8_0 --cache-type-v q8_0</pre>
+          <div class="m" style="display:flex;gap:16px;margin-top:12px;font-size:10px;letter-spacing:.1em;color:var(--mute)"><span>COPY</span><span>REGENERATE</span><span>BRANCH</span></div>
+        </div>
+      </div>
+      <div class="comp"><i data-i="clip" style="color:var(--mute)"></i><span class="chip"><i data-i="eye" style="width:13px;height:13px;color:var(--am)"></i>bench.png</span><span class="ph">Message Qwen3.8…</span><span class="go"><i data-i="up" data-sw="2.2"></i></span></div>
+    </div>
+    <div class="t">
+      <div class="lbl">Context</div>
+      <div class="gauge"><svg width="220" height="150" viewBox="0 0 220 150">
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#1d2130" stroke-width="14" stroke-linecap="round"/>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#5cf2a6" stroke-width="14" stroke-linecap="round" stroke-dasharray="335" stroke-dashoffset="305"/></svg>
+        <div class="c"><div class="v">2.9k</div><div class="gu">OF 32K · 8.9%</div></div></div>
+      <div class="kv" style="margin-top:auto"><span>SYSTEM</span><span>212</span></div><div class="kv"><span>FILES</span><span>1,104</span></div>
+    </div>
+    <div class="t">
+      <div class="lbl">Sampler</div>
+      <div class="vbar">
+        <div><b>0.70</b><span class="col"><i style="height:35%"></i></span><span>TEMP</span></div>
+        <div><b>0.95</b><span class="col"><i style="height:95%"></i></span><span>TOP P</span></div>
+        <div><b>40</b><span class="col"><i style="height:20%"></i></span><span>TOP K</span></div>
+        <div><b>.05</b><span class="col"><i style="height:5%"></i></span><span>MIN P</span></div>
+        <div><b>1.1</b><span class="col"><i style="height:25%"></i></span><span>REP</span></div>
+      </div>
+      <div class="kv" style="margin-top:auto"><span>MAX TOKENS</span><span>∞</span></div>
+    </div>
+    <div class="t">
+      <div class="lbl"><i data-i="cpu"></i>GPU memory</div>
+      <div class="gauge"><svg width="220" height="150" viewBox="0 0 220 150">
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#1d2130" stroke-width="14" stroke-linecap="round"/>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#e9ebf2" stroke-width="14" stroke-linecap="round" stroke-dasharray="335" stroke-dashoffset="255"/></svg>
+        <div class="c"><div class="v">21.4</div><div class="gu">OF 89.6 GB</div></div></div>
+      <div class="kv" style="margin-top:auto"><span>THIS MODEL</span><span>18.1 G</span></div><div class="kv"><span>HEADROOM</span><span style="color:var(--ok)">68.2 G</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOADS -->
+<div class="frame" id="downloads">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div class="bar">
+    <span class="tab"><i data-i="home"></i>Home</span><span class="tab"><i data-i="search"></i>Discover</span><span class="tab on"><i data-i="download"></i>Downloads<span class="b">2</span></span><span class="tab"><i data-i="library"></i>Library</span><span class="tab"><i data-i="chat"></i>Chat</span><span class="tab"><i data-i="compare"></i>Compare</span>
+    <div class="right m"><span>M5 MAX <b>128G</b></span><span>DISK <b>1.6 TB FREE</b></span><span style="color:var(--ok)">● DAEMON</span><i data-i="settings"></i></div>
+  </div>
+  <div class="dash" style="grid-template-columns:300px 1fr 1fr;grid-template-rows:330px 1fr">
+    <div class="t">
+      <div class="lbl"><i data-i="download"></i>Bandwidth</div>
+      <div class="gauge"><svg width="240" height="160" viewBox="0 0 220 150"><defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="#1d2130" stroke-width="14" stroke-linecap="round"/>
+        <path d="M40.7 135 A80 80 0 1 1 179.3 135" fill="none" stroke="url(#g2)" stroke-width="14" stroke-linecap="round" stroke-dasharray="335" stroke-dashoffset="144"/></svg>
+        <div class="c"><div class="v" style="font-size:46px">34.2</div><div class="gu">MB / S</div></div></div>
+      <div class="kv" style="margin-top:auto"><span>SESSION</span><span>9.98 GB</span></div><div class="kv"><span>SLOTS</span><span>1 / 2 ACTIVE</span></div>
+    </div>
+    <div class="slot on">
+      <div class="lbl" style="color:var(--am)">Slot 1 · downloading<span class="r">HUGGING FACE</span></div>
+      <div style="font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:8px">gemma-4-26B-A4B-it</div>
+      <div class="m" style="font-size:11px;color:var(--mute)">Q4_K_M · + MMPROJ · 15.6 GB</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto"><span style="font-size:88px;font-weight:800;letter-spacing:-.06em;line-height:.85;background:linear-gradient(90deg,var(--am2),var(--am));-webkit-background-clip:text;color:transparent">64%</span><span class="m" style="font-size:11px;color:var(--mute);text-align:right;line-height:1.7">9.98 / 15.6 GB<br>ETA 2:44</span></div>
+      <div class="pb" style="height:12px;margin-top:12px"><i style="width:64%"></i></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><span class="btn">PAUSE</span><span class="btn">CANCEL</span></div>
+    </div>
+    <div class="slot" style="border-style:dashed">
+      <div class="lbl">Slot 2 · up next<span class="r">OLLAMA</span></div>
+      <div style="font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:8px;color:#c9ccd8">qwen3:0.6b</div>
+      <div class="m" style="font-size:11px;color:var(--mute)">Q4_K_M · 523 MB</div>
+      <div style="margin-top:auto;font-size:88px;font-weight:800;letter-spacing:-.06em;line-height:.85;color:#232736">0%</div>
+      <div class="pb" style="height:12px;margin-top:12px"><i style="width:0"></i></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><span class="btn">START NOW</span><span class="btn">REMOVE</span></div>
+    </div>
+    <div class="t" style="grid-column:span 3">
+      <div class="lbl">History<span class="r" style="color:var(--am)">CLEAR FINISHED</span></div>
+      <div style="margin-top:8px">
+        <div class="dlrow" style="border-top:0"><span class="s">01</span><div>Qwen3-0.6B-GGUF <span class="s">Q8_0</span></div><span class="s">HUGGING FACE</span><div class="pb"><i style="width:100%;background:var(--ok)"></i></div><span class="stt" style="color:var(--ok)"><i style="background:var(--ok)"></i>VERIFIED</span><span class="btn">LIBRARY →</span></div>
+        <div class="dlrow"><span class="s">02</span><div>SmolVLM-256M-Instruct <span class="s">Q8_0 + MMPROJ</span></div><span class="s">HUGGING FACE</span><div class="pb"><i style="width:100%;background:var(--ok)"></i></div><span class="stt" style="color:var(--ok)"><i style="background:var(--ok)"></i>VERIFIED</span><span class="btn">LIBRARY →</span></div>
+        <div class="dlrow"><span class="s">03</span><div>llama3.2 <span class="s">3B · Q4_K_M</span></div><span class="s">OLLAMA</span><div class="pb"><i style="width:100%;background:var(--ok)"></i></div><span class="stt" style="color:var(--ok)"><i style="background:var(--ok)"></i>VERIFIED</span><span class="btn">LIBRARY →</span></div>
+        <div class="dlrow"><span class="s">04</span><div>Qwen3-1.7B-GGUF <span class="s">Q4_K_M</span></div><span class="s">HUGGING FACE</span><div class="pb"><i style="width:31%;background:var(--dim)"></i></div><span class="stt" style="color:var(--mute)"><i style="background:var(--dim)"></i>CANCELLED</span><span class="btn">RETRY</span></div>
+        <div class="dlrow"><span class="s">05</span><div>DeepSeek-V3-GGUF <span class="s">Q2_K</span></div><span class="s">HUGGING FACE</span><div class="pb"><i style="width:0"></i></div><span class="stt" style="color:#ff6b6b"><i style="background:#ff6b6b"></i>TOO LARGE</span><span class="btn">DETAILS</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>

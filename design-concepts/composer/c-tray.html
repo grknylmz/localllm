@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C · Running-models tray</title><link rel="stylesheet" href="kit.css">
+<style>
+.tray { display: flex; align-items: center; gap: 8px; padding: 0 6px 10px; flex-wrap: wrap }
+.tm { height: 34px; display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--w04); border: 1px solid rgba(255,255,255,.06); font-size: 12.5px; color: var(--soft) }
+.tm.act { background: rgba(61,220,132,.07); border-color: rgba(61,220,132,.45); color: var(--fg) }
+.tm.want { border-style: dashed; border-color: #55584f; background: transparent; color: var(--fg) }
+.tm.bad { border-color: rgba(255,107,107,.5); color: var(--fg) }
+.tm .mem { font: 10.5px "SF Mono", monospace; color: var(--mute) }
+.tm .x { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: var(--mute) }
+.tm .ld { height: 24px; padding: 0 8px; border-radius: 8px; background: rgba(214,255,61,.12); color: var(--live); display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500 }
+.add { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 12px; color: var(--mute); font-size: 12.5px }
+.add.open { background: var(--w07); color: var(--fg) }
+.budget { margin-left: auto; display: flex; align-items: center; gap: 8px; font: 10.5px "SF Mono", monospace; color: var(--mute) }
+.budget .bar-m { width: 90px }
+.pick { left: 0; bottom: calc(100% + 6px); width: 520px; padding: 8px }
+.prow { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px }
+.prow.hov { background: var(--w04) }
+.prow .t { flex: 1 } .prow .t b { display: block; font-size: 13.5px; font-weight: 500 } .prow .t span { font-size: 11.5px; color: var(--mute) }
+.delta { font: 10.5px "SF Mono", monospace; color: var(--mute); text-align: right; line-height: 1.5 }
+.delta b { color: var(--ok); font-weight: 400 }
+.ctxchip { height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 999px; font: 11px "SF Mono", monospace; color: var(--soft) }
+</style></head><body><script src="kit.js"></script><script>
+const runningChip = (m, active) => `<span class="tm ${active ? 'act' : ''}">${led(m.state)}${m.name}<span class="mem">${m.state === 'loading' ? '62%' : m.mem}</span><span class="x">${m.state === 'loading' ? ic('x', 13) : ic('eject', 13)}</span></span>`
+function tray(state, open = false) {
+  const m = BY_STATE[state]
+  const others = [MODELS[2], MODELS[3]].filter((x) => x !== m)
+  const mine = {
+    ready: runningChip(m, true),
+    loading: runningChip(m, true).replace('tm act', 'tm act'),
+    off: `<span class="tm want">${led('off')}${m.name}<span class="mem">not loaded</span><span class="ld">${ic('power', 12, '', 2)}Load</span></span>`,
+    error: `<span class="tm bad">${led('error')}${m.name}<span class="mem" style="color:var(--fault)">failed</span><span class="ld">${ic('refresh', 12)}Retry</span></span>`
+  }[state]
+  return `<div class="tray">${mine}${others.map((o) => runningChip(o)).join('')}<span class="add ${open ? 'open' : ''}">${ic('plus', 14)}Load model</span>
+    <span class="budget">GPU<span class="bar-m"><i style="width:7%"></i></span>7.0/107 GB</span></div>`
+}
+const composer = (state, open) => `${tray(state, open)}<div class="comp"><div class="ta">Message ${BY_STATE[state].name}…</div>
+  <div class="bar">${LEFT}<span class="sp"></span><span class="ctxchip">CTX ${BY_STATE[state].ctx}${ic('chevd', 12)}</span><span class="send dis">${ic('up', 18, '', 2.2)}</span></div></div>`
+
+const prow = (m, hov) => `<div class="prow ${hov ? 'hov' : ''}">${led('off')}<span class="av2" style="background:${m.color}">${m.name[0].toUpperCase()}</span>
+  <span class="t"><b>${m.name} <span class="q">${m.q}</span></b><span>${m.pub} · ${m.size} on disk · ctx ${m.ctx}${m.vision ? ' · Vision' : ''}</span></span>
+  <span class="delta">+${m.mem}<br><b>→ ${(7 + parseFloat(m.mem)).toFixed(1)} / 107 GB</b></span>
+  ${hov ? `<span class="btn-s btn-load">${ic('power', 13, '', 1.9)}Load</span>` : `<span class="btn-s btn-ghost">${ic('power', 13, '', 1.9)}</span>`}</div>`
+const picker = () => `<div class="pop pick">
+  <div style="height:38px;border-radius:12px;background:var(--w04);display:flex;align-items:center;gap:9px;padding:0 12px;color:var(--mute);margin-bottom:6px">${ic('search', 15)}Load a model from your library</div>
+  <div class="cap" style="padding:8px 10px 4px">Not running</div>
+  ${prow(MODELS[0], true)}${prow(MODELS[4])}${prow(MODELS[5])}
+  <div style="border-top:1px solid rgba(255,255,255,.06);margin-top:6px;padding:10px 10px 4px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between"><span>Loading makes it this chat’s model</span><span>Model hub</span></div></div>`
+
+page({
+  name: 'C · Running-models tray',
+  label: 'Every loaded model is a chip above the composer. Click one to use it here, ⏏ ejects it. You always see what is in memory and the GPU budget.',
+  chat: () => ({ composer: composer('ready', MENU), overlay: MENU ? picker() : '' }),
+  control: (s) => composer(s)
+})
+</script></body></html>
