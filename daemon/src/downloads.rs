@@ -668,6 +668,9 @@ async fn register_model(s: &AppState, row: &Download, spec: &JobSpec) -> Result<
         .await
         .map_err(|e| JobError::Fatal(e.to_string()))?
         .map_err(|e| JobError::Fatal(format!("{e} ({})", primary.display())))?;
+    if info.is_adapter {
+        return Err(JobError::Fatal(format!("unsupported_model: {}", gguf::ADAPTER_MESSAGE)));
+    }
     let ctx_max = info.context_length.or(spec.ctx_max);
     let mmproj_path = spec.mmproj.as_ref().map(|m| spec.dir.join(m).to_string_lossy().into_owned());
     let size: u64 = spec.files.iter().map(|f| f.size).sum();

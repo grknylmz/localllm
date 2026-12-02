@@ -238,6 +238,14 @@ impl RuntimeManager {
     /// Starts loading the model if it is not already loading or ready. Returns immediately.
     pub async fn load(&self, s: &AppState, spec: &LoadSpec) -> ApiResult<()> {
         let no_webui = self.no_webui().await;
+        // Adapters (LoRA GGUFs) installed before they were rejected at download: llama-server
+        // fails on them with a missing-hyperparameter error, so explain instead of spawning it.
+        if spec.format != "mlx" {
+            let path = std::path::PathBuf::from(&spec.primary_path);
+            if tokio::task::spawn_blocking(move || crate::gguf::is_adapter_file(&path)).await.unwrap_or(false) {
+                return Err(ApiError::new(StatusCode::UNPROCESSABLE_ENTITY, "unsupported_model", crate::gguf::ADAPTER_MESSAGE));
+            }
+        }
         // llama-server allocates the whole context up front, so a context that cannot fit fails on
         // the first request; refuse it with the largest size that fits (measured by llama.cpp).
         // MLX grows its cache lazily and embedding models use small contexts.

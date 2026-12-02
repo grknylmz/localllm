@@ -13,6 +13,9 @@ pub struct GgufInfo {
     pub kv_bytes_per_token: Option<u64>,
     /// `<arch>.pooling_type` (1 mean, 2 cls, 3 last, 4 rank); set by converters for embedding models.
     pub pooling_type: Option<i64>,
+    /// `general.type = "adapter"` (e.g. a LoRA): weights applied on top of a base model with
+    /// `--lora`, not a model llama-server can load with `-m`.
+    pub is_adapter: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -251,6 +254,8 @@ fn read_kv<R: Read>(
     match (key.as_str(), value) {
         ("general.architecture", Value::Str(s)) => info.architecture = Some(s),
         ("general.name", Value::Str(s)) => info.name = Some(s),
+        ("general.type", Value::Str(s)) => info.is_adapter |= s == "adapter",
+        ("adapter.type", _) => info.is_adapter = true,
         ("tokenizer.chat_template", _) => info.has_chat_template = true,
         (k, Value::Int(n)) if k.ends_with(".pooling_type") => info.pooling_type = Some(n as i64),
         (k, Value::Int(n)) if k.ends_with(".context_length") && n >= 0 => {
@@ -274,6 +279,21 @@ const KV_FIELDS: [&str; 6] = [
 pub fn read_file(path: &Path) -> Result<GgufInfo, GgufError> {
     let f = std::fs::File::open(path)?;
     read_info(BufReader::with_capacity(1 << 20, f))
+}
+
+/// User-facing reason an adapter GGUF cannot be used as a model.
+pub const ADAPTER_MESSAGE: &str = "This file is a LoRA adapter, not a model. Adapters only modify a base model \
+     and cannot be loaded on their own; download the base model (or a merged GGUF) instead.";
+
+/// Whether the GGUF at `path` is an adapter, from the first KVs of its header (`general.*` keys
+/// come first, so a short prefix suffices). Unreadable files are not adapters.
+pub fn is_adapter_file(path: &Path) -> bool {
+    let Ok(f) = std::fs::File::open(path) else { return false };
+    let mut buf = Vec::with_capacity(64 * 1024);
+    if f.take(64 * 1024).read_to_end(&mut buf).is_err() {
+        return false;
+    }
+    read_info_prefix(&buf).is_ok_and(|i| i.is_adapter)
 }
 
 /// Encoder-only architectures llama.cpp runs as embedding models.
@@ -411,6 +431,27 @@ mod tests {
         let info = read_info_prefix(&b).unwrap();
         assert_eq!((info.architecture.as_deref(), info.context_length), (Some("qwen3"), Some(262_144)));
         assert!(matches!(read_info(&b[..]), Err(GgufError::Io(_))), "a full read still requires the whole header");
+    }
+
+    #[test]
+    fn detects_lora_adapters() {
+        // An adapter carries `general.type`/`adapter.*` and no hyperparameters such as context length.
+        let mut b = header(3);
+        push_str(&mut b, "general.type");
+        b.extend(T_STRING.to_le_bytes());
+        push_str(&mut b, "adapter");
+        push_str(&mut b, "adapter.type");
+        b.extend(T_STRING.to_le_bytes());
+        push_str(&mut b, "lora");
+        let info = read_info(&b[..]).unwrap();
+        assert!(info.is_adapter);
+        assert_eq!(info.context_length, None);
+
+        let mut m = header(2);
+        push_str(&mut m, "general.type");
+        m.extend(T_STRING.to_le_bytes());
+        push_str(&mut m, "model");
+        assert!(!read_info(&m[..]).unwrap().is_adapter);
     }
 
     #[test]

@@ -1,7 +1,7 @@
 {
   "name": "localllm",
   "productName": "LocalLLM",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find, download and chat with local LLMs",
   "author": "LocalLLM",
   "private": true,

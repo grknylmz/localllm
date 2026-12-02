@@ -45,6 +45,13 @@ impl HfModel {
         b.as_str().map(String::from).or_else(|| b.get(0).and_then(|x| x.as_str()).map(String::from))
     }
 
+    /// LoRA/adapter repos: the Hub tags them `base_model:adapter:<base>`. Adapter GGUFs carry no
+    /// hyperparameters, so a reported context length means real model weights (mis-tagged merge).
+    fn is_adapter(&self) -> bool {
+        self.tags.iter().any(|t| t.starts_with("base_model:adapter:"))
+            && self.gguf.as_ref().and_then(|g| g.context_length).is_none()
+    }
+
     fn license(&self) -> Option<String> {
         self.card_data.as_ref()?.get("license").and_then(|l| match l {
             serde_json::Value::String(s) => Some(s.clone()),
@@ -285,7 +292,7 @@ pub async fn detail(s: &AppState, repo: &str, force_mlx: bool) -> ApiResult<Cata
         recommended: None,
         format: "gguf",
         engine: None,
-        unsupported: None,
+        unsupported: info.is_adapter().then(|| crate::gguf::ADAPTER_MESSAGE.to_string()),
     })
 }
 

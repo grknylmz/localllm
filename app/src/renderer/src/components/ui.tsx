@@ -323,6 +323,7 @@ export function loadErrorHeadline(error: string): string {
   // Checked before "crashed": an out-of-memory failure also ends the server.
   if (/out of GPU memory|not enough GPU memory|of GPU memory \(budget/i.test(error))
     return 'Out of GPU memory — lower the context length'
+  if (/LoRA adapter|general\.type.*adapter/i.test(error)) return 'This is a LoRA adapter, not a standalone model'
   if (/unknown (model )?architecture|unsupported model architecture|invalid magic|failed to load model/i.test(error))
     return 'This model format is not supported by the engine'
   if (/exited unexpectedly|exited during load|signal/i.test(error)) return 'The model server crashed'
